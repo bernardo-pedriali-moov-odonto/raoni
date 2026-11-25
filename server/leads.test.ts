@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { mkdtemp, readFile, readdir, rm, stat } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import express from "express";
+import type { AddressInfo } from "node:net";
 import { leadSchema, leadInterests } from "../shared/leads";
-import { persistLead } from "./leads";
+import type { StoredLead } from "../shared/leads";
+import { persistLead, registerLeadRoutes } from "./leads";
+import type { LeadStorage } from "./storage";
 
 const input = {
   name: "Paciente Teste",
@@ -26,27 +27,97 @@ test("validates required fields and normalizes a Brazilian WhatsApp", () => {
   }
 });
 
-test("persists concurrent leads without losing attribution or exposing private files", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "raoni-leads-"));
-  try {
+test("persists concurrent leads without losing attribution", async () => {
+    const records: StoredLead[] = [];
+    const repository: LeadStorage = { async createLead(lead) { records.push(lead); return lead; } };
     const parsed = leadSchema.parse({
       ...input, observations: "Registro sintético para teste",
       utm_source: "test", utm_medium: "cpc", utm_campaign: "evaluation",
       utm_term: "oral", gclid: "test-gclid", fbclid: "test-fbclid",
     });
-    const leads = await Promise.all(Array.from({ length: 8 }, () => persistLead(parsed, directory)));
+    const leads = await Promise.all(Array.from({ length: 8 }, () => persistLead(parsed, repository)));
     assert.equal(new Set(leads.map((lead) => lead.id)).size, 8);
-    assert.equal((await readdir(directory)).length, 8);
-    const path = join(directory, `${leads[0].id}.json`);
-    const stored = JSON.parse(await readFile(path, "utf8"));
+    assert.equal(records.length, 8);
+    const stored = records[0];
     assert.equal(stored.contact.whatsapp, "11999990000");
     assert.equal(stored.attribution.utm_campaign, "evaluation");
+    assert.equal(stored.attribution.utm_source, "test");
+    assert.equal(stored.attribution.utm_medium, "cpc");
+    assert.equal(stored.attribution.utm_term, "oral");
     assert.equal(stored.attribution.gclid, "test-gclid");
     assert.equal(stored.attribution.fbclid, "test-fbclid");
     assert.equal(stored.integration.clinicorp, "pending");
+    assert.equal(stored.integration.crm, "pending");
+    assert.equal(stored.source, "raoni-website");
+    assert.equal(stored.status, "new");
+    assert.equal(stored.observations, parsed.observations);
     assert.ok(!Number.isNaN(Date.parse(stored.createdAt)));
-    assert.equal((await stat(path)).mode & 0o777, 0o600);
+});
+
+async function withApi(repository: LeadStorage, run: (base: string) => Promise<void>) {
+  const app = express();
+  app.use(express.json());
+  registerLeadRoutes(app, repository);
+  const server = app.listen(0, "127.0.0.1");
+  await new Promise<void>((resolve) => server.once("listening", resolve));
+  try {
+    await run(`http://127.0.0.1:${(server.address() as AddressInfo).port}`);
   } finally {
-    await rm(directory, { recursive: true, force: true });
+    await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
   }
+}
+
+test("POST preserves its public contract and does not expose contact data", async () => {
+  let saved: StoredLead | undefined;
+  await withApi({ async createLead(lead) { saved = lead; return lead; } }, async (base) => {
+    const response = await fetch(`${base}/api/leads`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input),
+    });
+    assert.equal(response.status, 201);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    const result = await response.json();
+    assert.deepEqual(Object.keys(result).sort(), ["createdAt", "id", "message"]);
+    assert.equal(result.id, saved?.id);
+    assert.ok(!Number.isNaN(Date.parse(result.createdAt)));
+    assert.deepEqual(saved?.attribution, {
+      utm_source: null, utm_medium: null, utm_campaign: null, utm_term: null, gclid: null, fbclid: null,
+    });
+    assert.equal((await fetch(`${base}/api/leads`)).status, 404);
+  });
+});
+
+test("invalid input never reaches storage", async () => {
+  await withApi({ async createLead() { assert.fail("storage must not be called"); } }, async (base) => {
+    const response = await fetch(`${base}/api/leads`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...input, name: "" }),
+    });
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).field, "name");
+  });
+});
+
+test("a pending or failed write never returns success or leaks internal errors", async () => {
+  let rejectWrite!: (error: Error) => void;
+  let writeStarted!: () => void;
+  const started = new Promise<void>((resolve) => { writeStarted = resolve; });
+  await withApi({
+    createLead() {
+      writeStarted();
+      return new Promise((_resolve, reject) => { rejectWrite = reject; });
+    },
+  }, async (base) => {
+    let responded = false;
+    const responsePromise = fetch(`${base}/api/leads`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input),
+    }).then((response) => { responded = true; return response; });
+    await started;
+    assert.equal(responded, false);
+    rejectWrite(new Error("sensitive database details"));
+    const response = await responsePromise;
+    assert.equal(response.status, 503);
+    const body = await response.json();
+    assert.deepEqual(Object.keys(body), ["message"]);
+    assert.match(body.message, /Tente novamente/);
+    assert.ok(!JSON.stringify(body).includes("sensitive"));
+  });
 });

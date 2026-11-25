@@ -1,4 +1,5 @@
-import { pgTable, text, serial, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, timestamp, uuid, jsonb } from "drizzle-orm/pg-core";
+import type { StoredLead } from "./leads";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -23,3 +24,16 @@ export type InsertInquiry = z.infer<typeof insertInquirySchema>;
 
 export type CreateInquiryRequest = InsertInquiry;
 export type InquiryResponse = Inquiry;
+
+// Separate from legacy inquiries: no existing records are replaced or imported.
+export const leads = pgTable("leads", {
+  id: uuid("id").primaryKey(),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).notNull(),
+  source: text("source").notNull(),
+  status: text("status").notNull(),
+  contact: jsonb("contact").$type<StoredLead["contact"]>().notNull(),
+  interest: text("interest").notNull(),
+  observations: text("observations").notNull(),
+  attribution: jsonb("attribution").$type<StoredLead["attribution"]>().notNull(),
+  integration: jsonb("integration").$type<StoredLead["integration"]>().notNull(),
+});

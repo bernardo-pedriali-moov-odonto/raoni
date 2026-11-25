@@ -33,10 +33,11 @@ The existing section components cover navigation, hero, patient concerns, Custom
 - `POST /api/leads` uses the shared validation contract in `shared/leads.ts`.
 - Required: full name, Brazilian WhatsApp and one of the six configured interests. Optional: observations and six marketing attribution parameters.
 - Attribution is captured from the landing URL and retained for the browser session. Storage restrictions must not block form submission.
-- `server/leads.ts` saves a structured JSON document per request in `.local/private/leads/`, with timestamp, attribution and pending CRM/Clinicorp status. No external CRM/webhook is connected.
-- Files are private, excluded from Git/deployment bundles and blocked by Vite's filesystem deny list. Never echo contact payloads in server logs.
-- **Publication limitation:** local files do not provide durable storage on a published Replit app. Arrange persistent storage before accepting real production leads.
-- Tests: `npx tsx --test server/leads.test.ts`.
+- `server/leads.ts` awaits PostgreSQL persistence via `server/storage.ts` in the separate `leads` table, with timestamp, attribution and pending CRM/Clinicorp status. No external CRM/webhook is connected.
+- A database failure returns 503 with a safe retry message, never success or a local-file fallback. Never echo contact payloads or raw database errors in logs or responses. There is no public endpoint for reading leads.
+- Existing JSON files in `.local/private/leads/` remain untouched, private, excluded from Git/deployment bundles and blocked by Vite's filesystem deny list. They are not automatically imported; new contacts go only to PostgreSQL.
+- Schema changes use `npm run db:push` in development and Replit's schema diff during publishing for production. Never run schema changes at application startup or in the production build.
+- Tests: `npx tsx --test server/leads.test.ts server/leads.integration.test.ts` (requires the development database; creates and removes only a synthetic record).
 
 ## Existing database
 

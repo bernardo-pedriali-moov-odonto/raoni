@@ -27,3 +27,15 @@ export const leadSchema = z.object({
 });
 
 export type LeadInput = z.infer<typeof leadSchema>;
+
+export interface StoredLead {
+  id: string;
+  createdAt: string;
+  source: string;
+  status: string;
+  contact: { name: string; whatsapp: string };
+  interest: string;
+  observations: string;
+  attribution: Record<"utm_source" | "utm_medium" | "utm_campaign" | "utm_term" | "gclid" | "fbclid", string | null>;
+  integration: { crm: string; clinicorp: string };
+}

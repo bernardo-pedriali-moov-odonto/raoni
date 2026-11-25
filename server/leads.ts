@@ -1,14 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
-import { resolve, join } from "node:path";
 import type { Express } from "express";
-import { leadSchema, type LeadInput } from "../shared/leads";
+import { leadSchema, type LeadInput, type StoredLead } from "../shared/leads";
+import { storage, type LeadStorage } from "./storage";
 
-// Deliberately kept outside public/ and excluded from source control/deploy bundles.
-export const leadsDirectory = resolve(".local/private/leads");
-
-export async function persistLead(input: LeadInput, directory = leadsDirectory) {
-  const lead = {
+export async function persistLead(input: LeadInput, repository: LeadStorage = storage) {
+  const lead: StoredLead = {
     id: randomUUID(),
     createdAt: new Date().toISOString(),
     source: "raoni-website",
@@ -26,15 +22,13 @@ export async function persistLead(input: LeadInput, directory = leadsDirectory) 
     },
     integration: { crm: "pending", clinicorp: "pending" },
   };
-  await mkdir(directory, { recursive: true, mode: 0o700 });
-  await writeFile(join(directory, `${lead.id}.json`), JSON.stringify(lead, null, 2), {
-    encoding: "utf8", mode: 0o600, flag: "wx",
-  });
-  return lead;
+  // Await the committed database write. There is deliberately no local-file fallback.
+  return await repository.createLead(lead);
 }
 
-export function registerLeadRoutes(app: Express) {
-  app.post("/api/leads", async (req, res, next) => {
+export function registerLeadRoutes(app: Express, repository: LeadStorage = storage) {
+  app.post("/api/leads", async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
     const parsed = leadSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({
@@ -44,14 +38,19 @@ export function registerLeadRoutes(app: Express) {
       return;
     }
     try {
-      const lead = await persistLead(parsed.data);
+      const lead = await persistLead(parsed.data, repository);
       res.status(201).json({
         id: lead.id,
         createdAt: lead.createdAt,
         message: "Solicitação recebida. Nossa equipe entrará em contato para alinhar seu horário.",
       });
-    } catch (error) {
-      next(error);
+    } catch {
+      // Database errors may contain SQL parameters, credentials or contact details.
+      // Do not send them to the client or forward them to the generic error logger.
+      console.error("Lead persistence failed");
+      res.status(503).json({
+        message: "Não foi possível salvar sua solicitação agora. Tente novamente ou fale conosco pelo WhatsApp.",
+      });
     }
   });
 }
