@@ -10,7 +10,8 @@ const trustItems = [
 export function Hero() {
   return (
     <section id="hero" data-nav-theme="light" className="relative overflow-hidden bg-[#faf8f5] pt-28 md:pt-32">
-      <div className="mx-auto grid min-h-[660px] max-w-[1440px] items-center gap-10 px-5 pb-12 sm:px-8 lg:grid-cols-[1fr_.92fr] lg:gap-12 lg:px-14 lg:pb-16">
+      <div aria-hidden="true" className="absolute inset-0 bg-[url('/images/clinica-planejamento.jpg')] bg-cover bg-center opacity-25 md:hidden" />
+      <div className="relative mx-auto grid min-h-[660px] max-w-[1440px] items-center gap-10 px-5 pb-12 sm:px-8 lg:grid-cols-[1fr_.92fr] lg:gap-12 lg:px-14 lg:pb-16">
         <div className="relative z-10 py-8 lg:py-16">
           <FadeIn><p className="editorial-label mb-6 flex items-center gap-3"><span className="h-px w-8 bg-[#b8965a]" /> ALPHAVILLE · REABILITAÇÃO ORAL & ESTÉTICA</p></FadeIn>
           <FadeIn delay={0.08}>
@@ -42,7 +43,7 @@ export function Hero() {
             </div>
           </FadeIn>
         </div>
-        <FadeIn direction="left" delay={0.12} className="relative lg:-mr-14">
+        <FadeIn direction="left" delay={0.12} className="relative hidden md:block lg:-mr-14">
           <figure className="relative h-[420px] overflow-hidden bg-[#e8e1d8] sm:h-[560px] lg:h-[720px]">
             <img src="/images/clinica-planejamento.jpg" alt="Sala de planejamento e diagnóstico da Raoni Odontologia Estética" className="h-full w-full object-cover object-center" />
             <div className="absolute inset-0 bg-gradient-to-t from-[#18181a]/50 via-transparent to-transparent" />
