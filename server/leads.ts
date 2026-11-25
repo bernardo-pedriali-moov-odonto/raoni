@@ -7,6 +7,7 @@ import { createLeadProtection } from "./lead-protection";
 export async function persistLead(input: LeadInput, repository: LeadStorage = storage) {
   const lead: StoredLead = {
     id: randomUUID(),
+    pageOrigin: input.pageOrigin,
     createdAt: new Date().toISOString(),
     source: "raoni-website",
     status: "new",

@@ -27,6 +27,7 @@ test("PostgreSQL retains all lead fields across process restarts and rejects wri
       const storage = new DatabaseStorage();
       try {
         await persistLead(leadSchema.parse({
+          pageOrigin: "lentes",
           name: "Contato Sintetico", whatsapp: "11999990000", interest: leadInterests[0],
           observations: "Teste de persistencia", utm_source: "test", utm_medium: "cpc",
           utm_campaign: "restart", utm_term: "oral", gclid: "test-gclid", fbclid: "test-fbclid"
@@ -53,6 +54,7 @@ test("PostgreSQL retains all lead fields across process restarts and rejects wri
         assert.deepEqual(lead.integration, { crm: "pending", clinicorp: "pending" });
         assert.equal(lead.source, "raoni-website");
         assert.equal(lead.status, "new");
+        assert.equal(lead.pageOrigin, "lentes");
         assert.ok(!Number.isNaN(Date.parse(lead.createdAt)));
       } finally { await pool.end(); }
       const app = express();

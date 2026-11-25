@@ -4,11 +4,11 @@ import { BrandLogotype } from "@/components/BrandLogotype";
 import { siteConfig, whatsappLink } from "@/config/siteConfig";
 
 const navLinks = [
-  ["Reabilitação oral", "#rehabilitation"],
-  ["Custom Smile", "#custom-smile"],
-  ["Tratamentos", "#treatments"],
-  ["A clínica", "#clinic"],
-  ["Dúvidas", "#faq"],
+  ["Reabilitação oral", "/#rehabilitation"],
+  ["Custom Smile", "/#custom-smile"],
+  ["Tratamentos", "/#treatments"],
+  ["A clínica", "/#clinic"],
+  ["Dúvidas", "/#faq"],
 ];
 
 export function Footer() {
@@ -17,7 +17,7 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-5 pb-8 pt-16 md:px-10 md:pt-20">
         <div className="grid gap-12 border-b border-white/15 pb-12 md:grid-cols-[1.1fr_.75fr_.85fr] md:gap-16">
           <div>
-            <a href="#hero" aria-label="Raoni Odontologia Estética — início" className="inline-flex"><BrandLogotype inverse /></a>
+            <a href="/" aria-label="Raoni Odontologia Estética — início" className="inline-flex"><BrandLogotype inverse /></a>
             <p className="mt-6 max-w-sm text-xs leading-[1.9] text-[#b5afa6]">Odontologia estética e reabilitação oral com planejamento claro, cuidado próximo e integração clínica com o laboratório Custom Smile.</p>
             <p className="mt-4 max-w-sm text-xs leading-[1.8] text-[#b5afa6]">{siteConfig.address.street}<br />{siteConfig.address.neighborhood}, {siteConfig.address.cityState}</p>
           </div>

@@ -15,6 +15,9 @@ import { captureAttribution } from "@/lib/attribution";
 
 export default function Home() {
   useEffect(() => {
+    document.title = "Raoni Odontologia Estética | Reabilitação Oral em Alphaville";
+    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (description) description.content = "Reabilitação oral e próteses com aparência natural em Alphaville, Barueri. Planejamento integrado entre a Raoni Odontologia Estética e o laboratório Custom Smile.";
     captureAttribution();
 
     const script = document.createElement("script");

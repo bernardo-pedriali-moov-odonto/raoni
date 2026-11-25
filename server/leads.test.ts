@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import express from "express";
 import type { AddressInfo } from "node:net";
-import { leadSchema, leadInterests } from "../shared/leads";
+import { leadSchema, leadInterests, leadPageOrigins } from "../shared/leads";
 import type { StoredLead } from "../shared/leads";
 import { persistLead, registerLeadRoutes } from "./leads";
 import type { LeadStorage } from "./storage";
@@ -16,15 +16,41 @@ const input = {
 
 test("validates required fields and normalizes a Brazilian WhatsApp", () => {
   assert.equal(leadSchema.parse(input).whatsapp, "11999990000");
+  assert.equal(leadSchema.parse(input).pageOrigin, "home");
   for (const changes of [
     { name: "" }, { name: "Nome" }, { whatsapp: "123" },
     { whatsapp: "00000000000" }, { interest: "inválido" },
     { observations: "x".repeat(2001) }, { utm_campaign: "x".repeat(501) },
+    { pageOrigin: "/unknown" }, { pageOrigin: null },
   ]) {
     assert.equal(leadSchema.safeParse({ ...input, ...changes }).success, false);
   }
   for (const interest of leadInterests) {
     assert.equal(leadSchema.safeParse({ ...input, interest }).success, true);
+  }
+});
+
+test("stores each landing-page origin without losing campaign attribution", async () => {
+  for (const pageOrigin of leadPageOrigins) {
+    let saved: StoredLead | undefined;
+    await withApi({ async createLead(lead) { saved = lead; return lead; } }, async (base) => {
+      const response = await fetch(`${base}/api/leads`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...input, pageOrigin, interest: "Clínico Geral / Prevenção",
+          utm_source: "campaign-test", utm_medium: "cpc", utm_campaign: "specialties",
+          utm_term: "test-term", gclid: "test-gclid", fbclid: "test-fbclid",
+        }),
+      });
+      assert.equal(response.status, 201);
+      assert.equal(saved?.pageOrigin, pageOrigin);
+      assert.equal(saved?.interest, "Clínico Geral / Prevenção");
+      assert.deepEqual(saved?.attribution, {
+        utm_source: "campaign-test", utm_medium: "cpc", utm_campaign: "specialties",
+        utm_term: "test-term", gclid: "test-gclid", fbclid: "test-fbclid",
+      });
+    });
   }
 });
 
@@ -51,6 +77,7 @@ test("persists concurrent leads without losing attribution", async () => {
     assert.equal(stored.integration.crm, "pending");
     assert.equal(stored.source, "raoni-website");
     assert.equal(stored.status, "new");
+    assert.equal(stored.pageOrigin, "home");
     assert.equal(stored.observations, parsed.observations);
     assert.ok(!Number.isNaN(Date.parse(stored.createdAt)));
 });

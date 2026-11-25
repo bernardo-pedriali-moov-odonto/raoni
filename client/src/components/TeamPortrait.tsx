@@ -3,12 +3,13 @@ import { useState } from "react";
 type TeamPortraitProps = {
   name: string;
   image: string;
+  initials?: string;
 };
 
-export function TeamPortrait({ name, image }: TeamPortraitProps) {
+export function TeamPortrait({ name, image, initials: providedInitials }: TeamPortraitProps) {
   const [failedImage, setFailedImage] = useState<string | null>(null);
   const names = name.replace(/^Dr(?:a)?\.\s*/i, "").trim().split(/\s+/);
-  const initials = `${names[0]?.[0] ?? ""}${names.length > 1 ? names[names.length - 1][0] : ""}`;
+  const initials = providedInitials || `${names[0]?.[0] ?? ""}${names.length > 1 ? names[names.length - 1][0] : ""}`;
 
   return (
     <div className="aspect-[4/5] w-full overflow-hidden bg-[#e9e1d7]">

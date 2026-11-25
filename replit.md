@@ -2,14 +2,14 @@
 
 ## Overview
 
-Public, single-page Brazilian Portuguese website for a premium dental clinic in Alphaville, Barueri/SP. The core message is natural-looking oral rehabilitation and prostheses through direct collaboration with Custom Smile laboratory.
+Public Brazilian Portuguese website for a premium dental clinic in Alphaville, Barueri/SP. The core message is natural-looking oral rehabilitation and prostheses through direct collaboration with Custom Smile laboratory. Dedicated campaign pages cover general dentistry, ceramic veneers and implants.
 
 Preserve the existing sophisticated visual language and font families when editing. Do not add reviews, testimonials, old patient before/after photos, treatment prices, or guaranteed-result claims.
 
 ## Stack
 
 - React 18, TypeScript, Vite, Tailwind CSS, Framer Motion, Lucide.
-- Wouter routing: Home `/` and a 404 fallback.
+- Wouter routing: Home `/`, `/clinico-geral`, `/lentes`, `/implantes`, with safe fallback to Home and route-aware scrolling.
 - Existing DM Sans body/headings, Cormorant Garamond editorial accents and Libre Baskerville serif utilities.
 - Express 5 backend; `npm run dev` serves the app on port 5000.
 - `npm run check` checks TypeScript; `npm run build` bundles frontend and server.
@@ -18,7 +18,7 @@ Preserve the existing sophisticated visual language and font families when editi
 
 `client/src/config/siteConfig.ts` centralizes contact information, exact map query, team details and visibility, hours, responsible dentist/CRO and contextual WhatsApp messages.
 
-Names, credentials, short bios, opening hours and responsible dentist/CRO remain explicit editable placeholders. Confirm these before publication; do not fabricate them.
+Professional names and CROs have been supplied. The responsible-dentist identification is still marked for confirmation. Specialty-focused bios and opening hours remain editable placeholders; do not fabricate credentials. Keep the Home team cards compact and without minibios.
 
 Official PNG logos are checked at `/brand/logo-raoni.png` and `/brand/logo-raoni-light.png`. Until provided, use a typographic fallback on light backgrounds and the supplied original JPEG on the dark footer. Do not recreate the logo as SVG.
 
@@ -28,10 +28,13 @@ Clinic and team photographs supplied by the user are under `client/public/images
 
 The existing section components cover navigation, hero, patient concerns, Custom Smile and four planning stages, icon-only treatment cards, clinic gallery/lightbox, configurable team, FAQ, contact form/map and footer/privacy dialog.
 
+The three specialty pages reuse the actual clinic gallery, contact form/map, navigation, footer and portrait fallback. Each has its own educational content, professional focus, FAQ, WhatsApp message and route metadata. Display the exact private-care qualification below primary calls to action and contact forms. Clinical cases remain hidden by default via `showCases`; never invent cases or publish documentation without authorization.
+
 ## Leads
 
 - `POST /api/leads` uses the shared validation contract in `shared/leads.ts`.
-- Required: full name, Brazilian WhatsApp and one of the six configured interests. Optional: observations and six marketing attribution parameters.
+- Required: full name, Brazilian WhatsApp and one of the configured interests. Optional: observations and six marketing attribution parameters. `pageOrigin` accepts only `home`, `clinico-geral`, `lentes`, or `implantes` and defaults to `home` for older clients.
+- Page origin is persisted in the `leads.page_origin` column. Existing records default to `home`; other lead fields and legacy inquiries are preserved.
 - Attribution is captured from the landing URL and retained for the browser session. Storage restrictions must not block form submission.
 - `server/leads.ts` awaits PostgreSQL persistence via `server/storage.ts` in the separate `leads` table, with timestamp, attribution and pending CRM/Clinicorp status. No external CRM/webhook is connected.
 - A database failure returns 503 with a safe retry message, never success or a local-file fallback. Never echo contact payloads or raw database errors in logs or responses. There is no public endpoint for reading leads.
@@ -52,4 +55,4 @@ The original PostgreSQL/Drizzle `inquiries` table and `POST /api/inquiries` rema
 - Fonts load from Google Fonts.
 - Map and directions are generated from the same encoded address in siteConfig.
 - WhatsApp and Instagram URLs come from siteConfig.
-- Original Google Tag Manager snippet was retained. No new custom analytics events were configured.
+- Google Tag Manager is optional through `siteConfig.gtmId` and disabled by default. The previous hardcoded container was removed. Only enable the configured container after the clinic's tracking/consent setup is ready; never send contact details or form messages to analytics.

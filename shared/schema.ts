@@ -1,5 +1,5 @@
 import { pgTable, text, serial, timestamp, uuid, jsonb, integer, index } from "drizzle-orm/pg-core";
-import type { StoredLead } from "./leads";
+import type { StoredLead, LeadPageOrigin } from "./leads";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -28,6 +28,7 @@ export type InquiryResponse = Inquiry;
 // Separate from legacy inquiries: no existing records are replaced or imported.
 export const leads = pgTable("leads", {
   id: uuid("id").primaryKey(),
+  pageOrigin: text("page_origin").$type<LeadPageOrigin>().notNull().default("home"),
   createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }).notNull(),
   source: text("source").notNull(),
   status: text("status").notNull(),

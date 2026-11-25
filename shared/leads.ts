@@ -7,11 +7,16 @@ export const leadInterests = [
   "Dor na Mandíbula / Mastigação",
   "Facetas Cerâmicas",
   "Alinhadores / Endodontia",
+  "Clínico Geral / Prevenção",
 ] as const;
+
+export const leadPageOrigins = ["home", "clinico-geral", "lentes", "implantes"] as const;
+export type LeadPageOrigin = (typeof leadPageOrigins)[number];
 
 const attribution = z.string().trim().max(500).optional();
 
 export const leadSchema = z.object({
+  pageOrigin: z.enum(leadPageOrigins).default("home"),
   name: z.string().trim().min(3, "Informe seu nome completo.").max(150)
     .refine((value) => value.split(/\s+/).length >= 2, "Informe nome e sobrenome."),
   whatsapp: z.string().max(30).transform((value) => value.replace(/\D/g, ""))
@@ -30,6 +35,7 @@ export type LeadInput = z.infer<typeof leadSchema>;
 
 export interface StoredLead {
   id: string;
+  pageOrigin: LeadPageOrigin;
   createdAt: string;
   source: string;
   status: string;

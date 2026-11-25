@@ -1,12 +1,13 @@
 import { ArrowUpRight, Activity, AlignCenter, CircleDot, Layers3, SmilePlus } from "lucide-react";
 import { FadeIn } from "@/components/FadeIn";
 import { siteConfig, whatsappLink } from "@/config/siteConfig";
+import { InternalLink } from "@/components/InternalLink";
 
 const supporting = [
-  { icon: CircleDot, title: "Implantes dentários e próteses sobre implante", description: "Reposição de dentes ausentes com estabilidade mastigatória e próteses personalizadas pelo laboratório Custom Smile.", message: siteConfig.whatsappMessages.implantes },
-  { icon: SmilePlus, title: "Facetas cerâmicas e lentes de contato dental", description: "Laminados planejados com cor, textura e translucidez naturais, longe do aspecto artificial.", message: siteConfig.whatsappMessages.facetas },
+  { icon: CircleDot, title: "Implantes dentários e próteses sobre implante", description: "Reposição de dentes ausentes com estabilidade mastigatória e próteses personalizadas pelo laboratório Custom Smile.", message: siteConfig.whatsappMessages.implantes, href: "/implantes" },
+  { icon: SmilePlus, title: "Facetas cerâmicas e lentes de contato dental", description: "Laminados planejados com cor, textura e translucidez naturais, longe do aspecto artificial.", message: siteConfig.whatsappMessages.facetas, href: "/lentes" },
   { icon: AlignCenter, title: "Alinhadores transparentes", description: "Alinhamento discreto e confortável, inclusive como preparo para reabilitações mais conservadoras.", message: siteConfig.whatsappMessages.alinhadores },
-  { icon: Activity, title: "Endodontia e clínica integrada", description: "Preservação da estrutura dentária com tecnologia moderna, conforto e planejamento cuidadoso.", message: siteConfig.whatsappMessages.endodontia },
+  { icon: Activity, title: "Clínico geral e endodontia", description: "Prevenção, diagnóstico e tratamento de canal para preservar a estrutura dentária com cuidado integrado.", message: siteConfig.whatsappMessages.endodontia, href: "/clinico-geral" },
 ];
 
 export function Treatments() {
@@ -23,17 +24,23 @@ export function Treatments() {
                 <h3 className="max-w-xl display-serif text-4xl leading-[1.02] text-[#f5f2ec] md:text-5xl">Reabilitação oral completa e casos complexos</h3>
                 <p className="mt-5 max-w-xl text-sm leading-[1.9] text-[#b5afa6]">Planejamento multidisciplinar para reconstrução da mordida, substituição de próteses antigas e tratamento de disfunções mandibulares, unindo função mastigatória e estética natural.</p>
               </div>
-              <a href={whatsappLink(siteConfig.whatsappMessages.reabilitacao)} target="_blank" rel="noreferrer" className="mt-10 inline-flex w-fit items-center gap-3 border-b border-[#d4b87a]/70 pb-2 text-[9px] font-semibold uppercase tracking-[.16em] text-[#d4b87a] hover:text-white">Conversar sobre este tratamento <ArrowUpRight size={14} /></a>
+              <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <InternalLink href="/implantes" className="inline-flex w-fit items-center gap-3 border-b border-[#d4b87a]/70 pb-2 text-[9px] font-semibold uppercase tracking-[.16em] text-[#d4b87a] hover:text-white">Conhecer reabilitação oral <ArrowUpRight size={14} /></InternalLink>
+                <a href={whatsappLink(siteConfig.whatsappMessages.reabilitacao)} target="_blank" rel="noreferrer" className="inline-flex w-fit items-center gap-3 pb-2 text-[9px] font-semibold uppercase tracking-[.16em] text-[#d4b87a] hover:text-white">Conversar pelo WhatsApp <ArrowUpRight size={14} /></a>
+              </div>
             </article>
           </FadeIn>
           <div className="grid gap-3 sm:grid-cols-2">
-            {supporting.map(({ icon: Icon, title, description, message }, i) => (
+            {supporting.map(({ icon: Icon, title, description, message, href }, i) => (
               <FadeIn key={title} delay={i * 0.06}>
                 <article className="flex h-full min-h-[205px] flex-col border border-[#e2d9ce] bg-white p-6 transition-colors hover:border-[#b8965a] md:p-7">
                   <Icon size={20} strokeWidth={1.3} className="mb-6 text-[#9e7d44]" aria-hidden="true" />
                   <h3 className="mb-2 font-serif text-lg leading-snug text-[#1e1d1b]">{title}</h3>
                   <p className="mb-6 flex-1 text-xs leading-[1.8] text-[#6d665d]">{description}</p>
-                  <a href={whatsappLink(message)} target="_blank" rel="noreferrer" className="inline-flex w-fit items-center gap-2 text-[9px] font-semibold uppercase tracking-[.14em] text-[#8a6d4b] hover:text-[#1e1d1b]">Conversar sobre este tratamento <ArrowUpRight size={12} /></a>
+                  <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2">
+                    {href && <InternalLink href={href} className="inline-flex w-fit items-center gap-2 text-[9px] font-semibold uppercase tracking-[.14em] text-[#8a6d4b] hover:text-[#1e1d1b]">Conhecer o tratamento <ArrowUpRight size={12} /></InternalLink>}
+                    <a href={whatsappLink(message)} target="_blank" rel="noreferrer" className="inline-flex w-fit items-center gap-2 text-[9px] font-semibold uppercase tracking-[.14em] text-[#6d665d] hover:text-[#1e1d1b]">WhatsApp <ArrowUpRight size={12} /></a>
+                  </div>
                 </article>
               </FadeIn>
             ))}

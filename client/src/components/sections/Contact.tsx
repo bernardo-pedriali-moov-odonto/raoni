@@ -5,9 +5,12 @@ import { FadeIn } from "@/components/FadeIn";
 import { siteConfig, whatsappLink } from "@/config/siteConfig";
 import { getAttribution } from "@/lib/attribution";
 import { leadRetrySeconds } from "@/lib/lead-retry";
+import type { LeadPageOrigin } from "@shared/leads";
 
 type FormState = "idle" | "sending" | "success" | "error";
 const encodedAddress = encodeURIComponent(siteConfig.address.mapsQuery);
+const privateCareNotice = "Atendimento exclusivamente particular. Não atendemos SUS, convênios ou planos de saúde.";
+type ContactProps = { pageOrigin?: LeadPageOrigin; initialInterest?: string; whatsappMessage?: string };
 
 function maskPhone(value: string) {
   const digits = value.replace(/\D/g, "").slice(0, 11);
@@ -16,10 +19,10 @@ function maskPhone(value: string) {
   return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
 }
 
-export function Contact() {
+export function Contact({ pageOrigin = "home", initialInterest = "", whatsappMessage }: ContactProps) {
   const [name, setName] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
-  const [interest, setInterest] = useState("");
+  const [interest, setInterest] = useState(initialInterest);
   const [observations, setObservations] = useState("");
   const [status, setStatus] = useState<FormState>("idle");
   const [error, setError] = useState("");
@@ -47,6 +50,7 @@ export function Contact() {
     setError("");
     setFieldErrors({});
     const candidate = {
+      pageOrigin,
       name,
       whatsapp: whatsapp.replace(/\D/g, ""),
       interest,
@@ -66,7 +70,7 @@ export function Contact() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify(parsed.data as LeadInput),
+        body: JSON.stringify({ ...parsed.data, pageOrigin } as LeadInput),
       });
       const result = await response.json().catch(() => ({})) as { message?: string; retryAfterSeconds?: number };
       if (!response.ok) {
@@ -78,7 +82,7 @@ export function Contact() {
       setStatus("success");
       setName("");
       setWhatsapp("");
-      setInterest("");
+      setInterest(initialInterest);
       setObservations("");
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "Não foi possível enviar agora. Tente novamente.");
@@ -106,6 +110,7 @@ export function Contact() {
                 <>
                   <div className="mb-8"><p className="text-[9px] uppercase tracking-[.2em] text-[#9e7d44]">FALE COM NOSSA EQUIPE</p><h3 className="mt-3 font-serif text-2xl text-[#1e1d1b]">Conte um pouco sobre o que busca.</h3></div>
                   <form ref={formRef} onSubmit={submit} noValidate className="space-y-5">
+                    <input type="hidden" name="pageOrigin" value={pageOrigin} />
                     <div>
                       <label htmlFor="lead-name" className="mb-2 block text-[9px] font-semibold uppercase tracking-[.15em] text-[#5c574f]">Nome completo *</label>
                       <input id="lead-name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} aria-invalid={!!fieldErrors.name} aria-describedby={fieldErrors.name ? "lead-name-error" : undefined} className="form-field" placeholder="Seu nome e sobrenome" />
@@ -136,9 +141,10 @@ export function Contact() {
                     <button type="submit" disabled={status === "sending" || retrySeconds > 0} className="flex min-h-14 w-full items-center justify-center gap-3 bg-[#18181a] px-6 text-[10px] font-semibold uppercase tracking-[.16em] text-white transition-colors hover:bg-[#9e7d44] disabled:cursor-wait disabled:opacity-70">
                       {status === "sending" ? <><LoaderCircle size={16} className="animate-spin" /> Enviando solicitação…</> : retrySeconds > 0 ? "Aguarde para tentar novamente" : <>Solicitar avaliação <ArrowRight size={14} /></>}
                     </button>
+                    <p className="text-[10px] leading-relaxed text-[#827b71]">{privateCareNotice}</p>
                     <div className="flex items-start gap-2 text-[10px] leading-relaxed text-[#827b71]"><ShieldCheck size={14} className="mt-0.5 shrink-0 text-[#9e7d44]" /><span>Seus dados serão usados apenas para retorno sobre sua solicitação. Consulte a <a href="#privacy" className="underline underline-offset-2 hover:text-[#8a6d4b]">Política de Privacidade</a>. Ao enviar, você concorda em ser contatado pela equipe sobre este pedido.</span></div>
                   </form>
-                  <a href={whatsappLink()} target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-3 text-[9px] font-semibold uppercase tracking-[.15em] text-[#8a6d4b]"><MessageCircle size={15} /> Agilizar agora pelo WhatsApp <ArrowRight size={12} /></a>
+                  <a href={whatsappLink(whatsappMessage || siteConfig.whatsappMessages.default)} target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-3 text-[9px] font-semibold uppercase tracking-[.15em] text-[#8a6d4b]"><MessageCircle size={15} /> Agilizar agora pelo WhatsApp <ArrowRight size={12} /></a>
                 </>
               )}
             </div>
