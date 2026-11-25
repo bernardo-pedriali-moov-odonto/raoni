@@ -42,7 +42,7 @@ export const siteConfig = {
       role: "Cirurgiã-Dentista", // [COMPLETAR ESPECIALIDADE]
       cro: "CRO-SP 177272-PV",
       bio: "[INSERIR MINI BIO INSTITUCIONAL APROVADA SOBRE CLÍNICO GERAL E ODONTOLOGIA INTEGRADA]",
-      image: "/images/equipe-03.jpg", // Ainda sem foto profissional — exibir fallback elegante
+      image: "/images/equipe-03.jpg",
     },
   ],
   whatsappMessages: {

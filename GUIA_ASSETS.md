@@ -10,15 +10,15 @@ As páginas `/clinico-geral`, `/lentes` e `/implantes` reutilizam os retratos e 
 | --- | --- | --- | --- | --- |
 | Dr. Lucas Antonio Ianoni | Cirurgião-Dentista | CRO-SP 145814 | `/images/equipe-02.jpg` | `client/public/images/equipe-02.jpg` |
 | Dra. Thais Limara Caramella Rodrigues Alves | Cirurgiã-Dentista | CRO-SP 182535-PV | `/images/equipe-01.jpg` | `client/public/images/equipe-01.jpg` |
-| Dra. Verônica Paula do Nascimento | Cirurgiã-Dentista | CRO-SP 177272-PV | `/images/equipe-03.jpg` | `client/public/images/equipe-03.jpg` — foto ainda não fornecida |
+| Dra. Verônica Paula do Nascimento | Cirurgiã-Dentista | CRO-SP 177272-PV | `/images/equipe-03.jpg` | `client/public/images/equipe-03.jpg` — foto enviada aplicada |
 
 ### Fotos e fallback
 
 - Usar fotografias profissionais autorizadas, preferencialmente em proporção 4:5, com o rosto próximo à parte superior do enquadramento.
 - As fotos são apresentadas com `object-cover` e `object-top`, sem distorção.
-- Enquanto a foto da Dra. Verônica não for fornecida, o card exibe um fundo em tons de areia, as iniciais **VN** e a indicação “Foto profissional em breve”. Não usar foto de outra pessoa ou retrato gerado.
+- A foto enviada da Dra. Verônica está aplicada à Home e à página de Clínico Geral. Não usar foto de outra pessoa ou retrato gerado.
 - O mesmo fallback aparece se qualquer foto não puder ser carregada.
-- Para adicionar a foto da Dra. Verônica, salvar o arquivo em `client/public/images/equipe-03.jpg`. Não é preciso alterar o cadastro; a imagem será usada no próximo carregamento da página.
+- Para substituir a foto da Dra. Verônica futuramente, atualizar `client/public/images/equipe-03.jpg`, mantendo o caminho compartilhado pelas duas páginas.
 - Os três cards ficam lado a lado em telas grandes, em duas colunas em telas intermediárias e empilhados no celular.
 
 ### Dados profissionais pendentes
@@ -31,7 +31,7 @@ As páginas `/clinico-geral`, `/lentes` e `/implantes` reutilizam os retratos e 
 
 ## Landing pages e galeria
 
-- A LP de Clínico Geral usa `/images/equipe-03.jpg`; enquanto a foto profissional da Dra. Verônica não for fornecida, o componente `TeamPortrait` exibe o monograma **VN**.
+- A LP de Clínico Geral usa a foto enviada da Dra. Verônica em `/images/equipe-03.jpg`; o monograma **VN** permanece somente como proteção caso a imagem não carregue.
 - A LP de Lentes usa `/images/equipe-01.jpg` e a LP de Implantes usa `/images/equipe-02.jpg`.
 - As três páginas compartilham a galeria institucional com as fotos `/images/clinica-recepcao.jpg`, `/images/clinica-balcao.jpg`, `/images/clinica-consultorio.jpg` e `/images/clinica-planejamento.jpg`, incluindo lightbox.
 - A área de casos clínicos permanece desativada (`showCases: false`) e sem conteúdo inventado. Só habilitar após inserir materiais autorizados em `siteConfig.authorizedCases`.
