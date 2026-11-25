@@ -1,146 +1,140 @@
+import { FormEvent, useRef, useState } from "react";
+import { ArrowRight, CheckCircle2, Clock3, Instagram, LoaderCircle, MapPin, MessageCircle, Navigation, Phone, ShieldCheck } from "lucide-react";
+import { leadInterests, leadSchema, type LeadInput } from "@shared/leads";
 import { FadeIn } from "@/components/FadeIn";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { insertInquirySchema, type InsertInquiry } from "@shared/schema";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { useCreateInquiry } from "@/hooks/use-inquiries";
+import { siteConfig, whatsappLink } from "@/config/siteConfig";
+import { getAttribution } from "@/lib/attribution";
+
+type FormState = "idle" | "sending" | "success" | "error";
+const encodedAddress = encodeURIComponent(siteConfig.address.mapsQuery);
+
+function maskPhone(value: string) {
+  const digits = value.replace(/\D/g, "").slice(0, 11);
+  if (digits.length < 3) return digits ? `(${digits}` : "";
+  if (digits.length < 8) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+}
 
 export function Contact() {
-  const mutation = useCreateInquiry();
+  const [name, setName] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
+  const [interest, setInterest] = useState("");
+  const [observations, setObservations] = useState("");
+  const [status, setStatus] = useState<FormState>("idle");
+  const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const formRef = useRef<HTMLFormElement>(null);
 
-  const form = useForm<InsertInquiry>({
-    resolver: zodResolver(insertInquirySchema),
-    defaultValues: {
-      name: "",
-      phone: "",
-      service: "",
-      message: "",
-    },
-  });
-
-  function onSubmit(data: InsertInquiry) {
-    mutation.mutate(data, {
-      onSuccess: () => form.reset(),
-    });
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setFieldErrors({});
+    const candidate = {
+      name,
+      whatsapp: whatsapp.replace(/\D/g, ""),
+      interest,
+      observations: observations.trim() || undefined,
+      ...getAttribution(),
+    };
+    const parsed = leadSchema.safeParse(candidate);
+    if (!parsed.success) {
+      setFieldErrors(Object.fromEntries(parsed.error.issues.map((issue) => [String(issue.path[0]), issue.message])));
+      setStatus("idle");
+      return;
+    }
+    setStatus("sending");
+    try {
+      const response = await fetch("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(parsed.data as LeadInput),
+      });
+      const result = await response.json().catch(() => ({})) as { message?: string };
+      if (!response.ok) throw new Error(result.message || "Não foi possível enviar agora. Tente novamente.");
+      setStatus("success");
+      setName("");
+      setWhatsapp("");
+      setInterest("");
+      setObservations("");
+    } catch (submitError) {
+      setError(submitError instanceof Error ? submitError.message : "Não foi possível enviar agora. Tente novamente.");
+      setStatus("error");
+    }
   }
 
   return (
-    <section id="contact" data-nav-theme="light" className="py-28 md:py-36 bg-white relative border-t border-[#3f3730]/10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-20">
-          
-          {/* Contact Info */}
-          <div className="flex flex-col justify-center">
-            <FadeIn>
-               <span className="editorial-label mb-4 block">
-                CONTATO
-              </span>
-               <h2 className="section-title text-[#3f3730] mb-8">
-                 Reserve seu <span className="display-serif italic text-[#EFDCB5]">horário.</span>
-              </h2>
-               <p className="text-[#3f3730]/75 text-lg leading-relaxed max-w-lg">
-                 Fale com nossa equipe pelo WhatsApp ou envie seus dados. Vamos entender o que você procura e indicar o próximo passo com calma.
-              </p>
-            </FadeIn>
-          </div>
-
-          {/* Contact Card */}
-           <div className="bg-white p-8 md:p-12 shadow-[0_20px_60px_rgba(63,55,48,0.1)] border border-[#3f3730]/10 rounded-[28px]">
-            <FadeIn delay={0.2}>
-              <div className="mb-10 text-center">
-                  <h3 className="text-3xl font-medium text-[#3f3730] mb-2">Agendar avaliação</h3>
-                  <p className="text-[#3f3730]/75 text-sm">Pronto para dar o primeiro passo?</p>
+    <section id="contact" data-nav-theme="light" className="bg-[#f2ede6] py-24 md:py-32">
+      <div className="mx-auto max-w-7xl px-5 md:px-10">
+        <div className="mb-12 max-w-3xl"><span className="editorial-label">PRÓXIMO PASSO</span><h2 className="section-title mt-5 text-[#1e1d1b]">Agende sua avaliação <span className="display-serif italic text-[#9e7d44]">personalizada.</span></h2><p className="mt-5 text-sm leading-[1.9] text-[#5c574f]">Nossa equipe responderá diretamente para alinhar o melhor horário para sua consulta em Alphaville.</p></div>
+        <div className="grid gap-4 lg:grid-cols-[1.08fr_.92fr]">
+          <FadeIn>
+            <div className="h-full border border-[#e2d9ce] bg-white p-6 sm:p-9 md:p-10">
+              {status === "success" ? (
+                <div role="status" className="flex min-h-[465px] flex-col items-center justify-center text-center">
+                  <CheckCircle2 size={40} strokeWidth={1.2} className="text-[#9e7d44]" />
+                  <h3 className="mt-6 display-serif text-4xl text-[#1e1d1b]">Recebemos seu contato.</h3>
+                  <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#6d665d]">Nossa equipe retornará para conversar sobre sua avaliação.</p>
+                  <button type="button" onClick={() => setStatus("idle")} className="mt-8 border-b border-[#b8965a] pb-1 text-[9px] uppercase tracking-[.16em] text-[#8a6d4b]">Enviar outra solicitação</button>
+                </div>
+              ) : (
+                <>
+                  <div className="mb-8"><p className="text-[9px] uppercase tracking-[.2em] text-[#9e7d44]">FALE COM NOSSA EQUIPE</p><h3 className="mt-3 font-serif text-2xl text-[#1e1d1b]">Conte um pouco sobre o que busca.</h3></div>
+                  <form ref={formRef} onSubmit={submit} noValidate className="space-y-5">
+                    <div>
+                      <label htmlFor="lead-name" className="mb-2 block text-[9px] font-semibold uppercase tracking-[.15em] text-[#5c574f]">Nome completo *</label>
+                      <input id="lead-name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} aria-invalid={!!fieldErrors.name} aria-describedby={fieldErrors.name ? "lead-name-error" : undefined} className="form-field" placeholder="Seu nome e sobrenome" />
+                      {fieldErrors.name && <p id="lead-name-error" className="mt-1 text-xs text-[#9b3e32]">{fieldErrors.name}</p>}
+                    </div>
+                    <div className="grid gap-5 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor="lead-whatsapp" className="mb-2 block text-[9px] font-semibold uppercase tracking-[.15em] text-[#5c574f]">WhatsApp *</label>
+                        <input id="lead-whatsapp" autoComplete="tel" inputMode="tel" value={whatsapp} onChange={(e) => setWhatsapp(maskPhone(e.target.value))} aria-invalid={!!fieldErrors.whatsapp} aria-describedby={fieldErrors.whatsapp ? "lead-phone-error" : "lead-phone-hint"} className="form-field" placeholder="(11) 99999-9999" />
+                        <p id={fieldErrors.whatsapp ? "lead-phone-error" : "lead-phone-hint"} className={`mt-1 text-xs ${fieldErrors.whatsapp ? "text-[#9b3e32]" : "text-[#8a8278]"}`}>{fieldErrors.whatsapp || "Com DDD, para retorno da equipe."}</p>
+                      </div>
+                      <div>
+                        <label htmlFor="lead-interest" className="mb-2 block text-[9px] font-semibold uppercase tracking-[.15em] text-[#5c574f]">Principal interesse *</label>
+                        <select id="lead-interest" value={interest} onChange={(e) => setInterest(e.target.value)} aria-invalid={!!fieldErrors.interest} className="form-field appearance-none">
+                          <option value="">Selecione uma opção</option>
+                          {leadInterests.map((option) => <option key={option} value={option}>{option}</option>)}
+                        </select>
+                        {fieldErrors.interest && <p className="mt-1 text-xs text-[#9b3e32]">{fieldErrors.interest}</p>}
+                      </div>
+                    </div>
+                    <div>
+                      <label htmlFor="lead-observations" className="mb-2 block text-[9px] font-semibold uppercase tracking-[.15em] text-[#5c574f]">Mensagem <span className="font-normal normal-case tracking-normal">(opcional)</span></label>
+                      <textarea id="lead-observations" value={observations} onChange={(e) => setObservations(e.target.value)} maxLength={2000} rows={3} className="form-field resize-y" placeholder="Se quiser, conte um pouco mais sobre sua necessidade." />
+                      {fieldErrors.observations && <p className="mt-1 text-xs text-[#9b3e32]">{fieldErrors.observations}</p>}
+                    </div>
+                    {error && <div role="alert" className="flex items-start justify-between gap-4 border border-[#c9857b]/50 bg-[#fbf4f2] p-4 text-xs leading-relaxed text-[#80392f]"><span>{error}</span><button type="button" onClick={() => formRef.current?.requestSubmit()} className="shrink-0 underline underline-offset-2">Tentar novamente</button></div>}
+                    <button type="submit" disabled={status === "sending"} className="flex min-h-14 w-full items-center justify-center gap-3 bg-[#18181a] px-6 text-[10px] font-semibold uppercase tracking-[.16em] text-white transition-colors hover:bg-[#9e7d44] disabled:cursor-wait disabled:opacity-70">
+                      {status === "sending" ? <><LoaderCircle size={16} className="animate-spin" /> Enviando solicitação…</> : <>Solicitar avaliação <ArrowRight size={14} /></>}
+                    </button>
+                    <div className="flex items-start gap-2 text-[10px] leading-relaxed text-[#827b71]"><ShieldCheck size={14} className="mt-0.5 shrink-0 text-[#9e7d44]" /><span>Seus dados serão usados apenas para retorno sobre sua solicitação. Consulte a <a href="#privacy" className="underline underline-offset-2 hover:text-[#8a6d4b]">Política de Privacidade</a>. Ao enviar, você concorda em ser contatado pela equipe sobre este pedido.</span></div>
+                  </form>
+                  <a href={whatsappLink()} target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-3 text-[9px] font-semibold uppercase tracking-[.15em] text-[#8a6d4b]"><MessageCircle size={15} /> Agilizar agora pelo WhatsApp <ArrowRight size={12} /></a>
+                </>
+              )}
+            </div>
+          </FadeIn>
+          <FadeIn direction="left">
+            <div className="flex h-full flex-col border border-[#e2d9ce] bg-[#faf8f5]">
+              <div className="p-6 sm:p-8">
+                <p className="text-[9px] font-semibold uppercase tracking-[.2em] text-[#9e7d44]">VISITE A CLÍNICA</p>
+                <h3 className="mt-3 display-serif text-3xl text-[#1e1d1b]">Um endereço para receber você.</h3>
+                <div className="mt-6 flex items-start gap-3 text-xs leading-[1.85] text-[#5c574f]"><MapPin size={16} className="mt-0.5 shrink-0 text-[#9e7d44]" /><address className="not-italic">{siteConfig.address.street}<br />{siteConfig.address.neighborhood}<br />{siteConfig.address.cityState} · {siteConfig.address.zipCode}<br /><span className="text-[#8a6d4b]">{siteConfig.address.reference}</span></address></div>
+                <div className="mt-5 grid gap-3 border-t border-[#e2d9ce] pt-5 text-[11px] text-[#5c574f]">
+                  <a href={`tel:+${siteConfig.whatsappNumber}`} className="flex items-center gap-3 hover:text-[#8a6d4b]"><Phone size={14} className="text-[#9e7d44]" />{siteConfig.whatsappDisplay}</a>
+                  <a href={siteConfig.instagramUrl} target="_blank" rel="noreferrer" className="flex items-center gap-3 hover:text-[#8a6d4b]"><Instagram size={14} className="text-[#9e7d44]" />{siteConfig.instagramHandle}</a>
+                  <div className="flex items-start gap-3"><Clock3 size={14} className="mt-0.5 text-[#9e7d44]" /><span>{siteConfig.openingHours}</span></div>
+                </div>
               </div>
-              
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                  
-                  <FormField
-                    control={form.control}
-                    name="name"
-                    render={({ field }) => (
-                      <FormItem>
-                           <FormLabel className="text-[10px] uppercase tracking-[0.16em] text-[#3f3730]">Nome completo</FormLabel>
-                        <FormControl>
-                           <Input placeholder="Seu nome" {...field} className="bg-transparent border-b border-[#3f3730]/20 border-t-0 border-x-0 rounded-none px-0 focus-visible:border-[#EFDCB5] focus-visible:ring-0 transition-colors" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <FormField
-                      control={form.control}
-                      name="phone"
-                      render={({ field }) => (
-                        <FormItem>
-                           <FormLabel className="text-[10px] uppercase tracking-[0.16em] text-[#3f3730]">WhatsApp</FormLabel>
-                          <FormControl>
-                            <Input placeholder="(00) 00000-0000" {...field} className="bg-transparent border-b border-[#3f3730]/20 border-t-0 border-x-0 rounded-none px-0 focus-visible:border-[#EFDCB5] focus-visible:ring-0 transition-colors" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
-                      name="service"
-                      render={({ field }) => (
-                        <FormItem>
-                           <FormLabel className="text-[10px] uppercase tracking-[0.16em] text-[#3f3730]">Interesse</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value || ""}>
-                            <FormControl>
-                             <SelectTrigger className="bg-transparent border-b border-[#3f3730]/20 border-t-0 border-x-0 rounded-none px-0 focus:ring-0 focus:border-[#EFDCB5] transition-colors">
-                                <SelectValue placeholder="Selecione..." />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                           <SelectItem value="cirurgia-orofacial">Cirurgia Estética Orofacial</SelectItem>
-                           <SelectItem value="proteses">Próteses Dentárias</SelectItem>
-                           <SelectItem value="implantes">Implantes Dentários</SelectItem>
-                           <SelectItem value="odontopediatria">Odontopediatria</SelectItem>
-                           <SelectItem value="endodontia">Endodontia</SelectItem>
-                           <SelectItem value="periodontia">Periodontia</SelectItem>
-                           <SelectItem value="ortodontia">Ortodontia</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-
-                   <Button
-                     type="submit"
-                     className="w-full bg-[#EFDCB5] hover:bg-[#3f3730] text-[#3f3730] hover:text-white rounded-full py-7 uppercase tracking-[0.16em] text-[10px] font-semibold shadow-lg transition-all"
-                    disabled={mutation.isPending}
-                  >
-                     {mutation.isPending ? "Enviando..." : "Enviar solicitação →"}
-                  </Button>
-                </form>
-              </Form>
-            </FadeIn>
-          </div>
-
+              <div className="min-h-[250px] flex-1 border-t border-[#e2d9ce]">
+                <iframe title="Mapa da Raoni Odontologia Estética em Alphaville" src={`https://www.google.com/maps?q=${encodedAddress}&output=embed`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-full min-h-[250px] w-full border-0" />
+              </div>
+              <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodedAddress}`} target="_blank" rel="noreferrer" className="flex min-h-12 items-center justify-center gap-3 bg-[#18181a] px-5 text-[9px] font-semibold uppercase tracking-[.16em] text-white transition-colors hover:bg-[#9e7d44]"><Navigation size={14} /> Abrir rotas no Google Maps</a>
+            </div>
+          </FadeIn>
         </div>
       </div>
     </section>

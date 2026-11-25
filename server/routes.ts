@@ -3,11 +3,13 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { z } from "zod";
+import { registerLeadRoutes } from "./leads";
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
+  registerLeadRoutes(app);
   // Simple form submission for contact
   app.post(api.inquiries.create.path, async (req, res) => {
     try {

@@ -1,144 +1,57 @@
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useState } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { ArrowLeft, ArrowRight, MapPin, X } from "lucide-react";
 import { FadeIn } from "@/components/FadeIn";
+import { siteConfig } from "@/config/siteConfig";
 
-import facadeOne from "@assets/unnamed_(1)_1788615525263.webp";
-import receptionWide from "@assets/unnamed_(2)_1788615525269.webp";
-import operatoryMirror from "@assets/unnamed_(3)_1788615525269.webp";
-import operatory from "@assets/unnamed_(4)_1788615525269.webp";
-import consultationRoom from "@assets/unnamed_(5)_1788615525270.webp";
-import lounge from "@assets/unnamed_(6)_1788615525270.webp";
-import reception from "@assets/unnamed_(7)_1788615525270.webp";
-import receptionDetail from "@assets/unnamed_(8)_1788615525270.webp";
-import facadeTwo from "@assets/unnamed_1788615525270.webp";
-
-const gallery = [
-  { src: receptionWide, alt: "Recepção da Hadiant Clinic", label: "Recepção" },
-  { src: operatoryMirror, alt: "Consultório odontológico da Hadiant Clinic", label: "Consultório" },
-  { src: facadeOne, alt: "Fachada da Hadiant Clinic", label: "Fachada" },
-  { src: consultationRoom, alt: "Sala de atendimento da Hadiant Clinic", label: "Atendimento" },
-  { src: lounge, alt: "Espaço de espera da Hadiant Clinic", label: "Acolhimento" },
-  { src: operatory, alt: "Estrutura do consultório da Hadiant Clinic", label: "Tecnologia" },
-  { src: reception, alt: "Balcão de recepção da Hadiant Clinic", label: "Recepção" },
-  { src: receptionDetail, alt: "Detalhes do ambiente da Hadiant Clinic", label: "Conforto" },
-  { src: facadeTwo, alt: "Entrada da Hadiant Clinic", label: "Hadiant Clinic" },
+const images = [
+  { src: "/images/clinica-recepcao.jpg", alt: "Recepção acolhedora da clínica em Alphaville", label: "Recepção" },
+  { src: "/images/clinica-balcao.jpg", alt: "Balcão de atendimento personalizado", label: "Atendimento" },
+  { src: "/images/clinica-consultorio.jpg", alt: "Consultório com tecnologia digital", label: "Consultório" },
+  { src: "/images/clinica-planejamento.jpg", alt: "Sala dedicada ao planejamento e diagnóstico", label: "Planejamento" },
 ];
 
-function RotatingImage({
-  index,
-  priority = false,
-  className = "",
-}: {
-  index: number;
-  priority?: boolean;
-  className?: string;
-}) {
-  const image = gallery[index];
-
-  return (
-    <AnimatePresence mode="sync">
-      <motion.img
-        key={image.src}
-        src={image.src}
-        alt={image.alt}
-        loading={priority ? "eager" : "lazy"}
-        initial={{ opacity: 0, scale: 1.025 }}
-        animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.8, ease: "easeOut" }}
-        className={`absolute inset-0 h-full w-full object-cover ${className}`}
-      />
-    </AnimatePresence>
-  );
-}
-
 export function ClinicVideo() {
-  const reduceMotion = useReducedMotion();
-  const [cycle, setCycle] = useState(0);
-
-  useEffect(() => {
-    if (reduceMotion) return;
-    const timer = window.setInterval(() => {
-      setCycle((current) => (current + 1) % gallery.length);
-    }, 4500);
-    return () => window.clearInterval(timer);
-  }, [reduceMotion]);
-
-  const featured = [cycle, (cycle + 3) % gallery.length, (cycle + 6) % gallery.length];
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const active = activeIndex === null ? null : images[activeIndex];
+  const changeImage = (direction: number) => {
+    setActiveIndex((current) => current === null ? 0 : (current + direction + images.length) % images.length);
+  };
 
   return (
-    <section data-nav-theme="light" className="overflow-hidden bg-white py-28 md:py-36">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-14 grid grid-cols-1 items-end gap-8 lg:mb-16 lg:grid-cols-[1.15fr_0.85fr] lg:gap-20">
-          <FadeIn>
-            <span className="editorial-label mb-4 block">ESTRUTURA</span>
-            <h2 className="section-title max-w-2xl text-[#3f3730]">
-              Um ambiente pensado <span className="display-serif font-light italic">para você.</span>
-            </h2>
-          </FadeIn>
-          <FadeIn delay={0.1}>
-            <p className="max-w-sm pb-1 text-base leading-relaxed text-[#3f3730]/75 lg:justify-self-end">
-              Conforto e sofisticação em cada detalhe — da recepção ao consultório.
-            </p>
-          </FadeIn>
+    <section id="clinic" data-nav-theme="light" className="bg-[#f2ede6] py-24 md:py-32">
+      <div className="mx-auto max-w-7xl px-5 md:px-10">
+        <div className="mb-12 grid gap-7 lg:grid-cols-[1.1fr_.7fr] lg:items-end">
+          <FadeIn><span className="editorial-label">A CLÍNICA · ALPHAVILLE</span><h2 className="section-title mt-5 text-[#1e1d1b]">Um ambiente pensado para <span className="display-serif italic text-[#9e7d44]">tranquilidade e precisão.</span></h2></FadeIn>
+          <FadeIn delay={0.1}><p className="max-w-md text-sm leading-[1.9] text-[#5c574f] lg:justify-self-end">Um espaço reservado em frente ao Shopping Iguatemi Alphaville, com scanner digital, raio-x digital e uma sala dedicada ao planejamento individualizado.</p><p className="mt-4 flex items-center gap-2 text-[10px] uppercase tracking-[.14em] text-[#8a6d4b] lg:justify-self-end"><MapPin size={14} /> Alphaville Industrial · Barueri</p></FadeIn>
         </div>
-
-        <div className="grid grid-cols-1 gap-2 md:grid-cols-[1.05fr_1fr]">
-          <FadeIn direction="right" className="h-full">
-            <figure className="group relative h-[480px] overflow-hidden bg-[#EFEEEB] md:h-[680px]">
-              <RotatingImage index={featured[0]} priority className="object-center transition-transform duration-700 group-hover:scale-[1.03]" />
-              <figcaption className="absolute bottom-0 left-0 right-0 z-10 bg-gradient-to-t from-[#3f3730]/75 to-transparent px-6 pb-6 pt-16 text-[9px] font-semibold uppercase tracking-[0.22em] text-white md:px-8 md:pb-8">
-                {gallery[featured[0]].label}
-              </figcaption>
-            </figure>
-          </FadeIn>
-
-          <div className="grid h-[560px] grid-rows-2 gap-2 md:h-[680px]">
-            <FadeIn delay={0.12} direction="left">
-              <figure className="group relative h-full min-h-0 overflow-hidden bg-[#EFEEEB]">
-                <RotatingImage index={featured[1]} className="object-center transition-transform duration-700 group-hover:scale-[1.03]" />
-                <figcaption className="absolute bottom-0 left-0 right-0 z-10 bg-gradient-to-t from-[#3f3730]/75 to-transparent px-6 pb-6 pt-16 text-[9px] font-semibold uppercase tracking-[0.22em] text-white">
-                  {gallery[featured[1]].label}
-                </figcaption>
-              </figure>
+        <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+          {images.map((image, index) => (
+            <FadeIn key={image.src} delay={index * 0.06} className={index === 0 ? "col-span-2 row-span-2" : ""}>
+              <button type="button" onClick={() => setActiveIndex(index)} aria-label={`Ampliar foto: ${image.label}`} className={`group relative block w-full overflow-hidden bg-[#e5ddd2] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b8965a] ${index === 0 ? "aspect-[1.15] md:aspect-[1.12]" : "aspect-[1.03]"}`}>
+                <img src={image.src} alt={image.alt} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.035]" />
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#18181a]/65 to-transparent px-4 pb-4 pt-12 text-[9px] font-medium uppercase tracking-[.18em] text-white md:px-6 md:pb-6">{image.label}</span>
+              </button>
             </FadeIn>
-            <FadeIn delay={0.2} direction="left">
-              <figure className="group relative h-full min-h-0 overflow-hidden bg-[#EFEEEB]">
-                <RotatingImage index={featured[2]} className="object-center transition-transform duration-700 group-hover:scale-[1.03]" />
-                <figcaption className="absolute bottom-0 left-0 right-0 z-10 bg-gradient-to-t from-[#3f3730]/75 to-transparent px-6 pb-6 pt-16 text-[9px] font-semibold uppercase tracking-[0.22em] text-white">
-                  {gallery[featured[2]].label}
-                </figcaption>
-              </figure>
-            </FadeIn>
-          </div>
+          ))}
         </div>
       </div>
-
-      <FadeIn className="mt-10 md:mt-14">
-        <div className="relative">
-          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-white to-transparent md:w-28" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-white to-transparent md:w-28" />
-          <div className="clinic-gallery-marquee flex w-max gap-3 px-3 hover:[animation-play-state:paused] focus-within:[animation-play-state:paused]">
-            {[...gallery, ...gallery].map((image, index) => (
-              <figure
-                key={`${image.src}-${index}`}
-                className="group relative h-64 w-44 shrink-0 overflow-hidden bg-[#EFEEEB] md:h-80 md:w-60"
-              >
-                <img
-                  src={image.src}
-                  alt={index < gallery.length ? image.alt : ""}
-                  aria-hidden={index >= gallery.length}
-                  loading="lazy"
-                  className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
-                />
-                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#3f3730]/70 to-transparent px-4 pb-4 pt-12 text-[8px] font-semibold uppercase tracking-[0.18em] text-white">
-                  {image.label}
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </div>
-      </FadeIn>
+      <Dialog.Root open={activeIndex !== null} onOpenChange={(open) => !open && setActiveIndex(null)}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-[80] bg-[#18181a]/90 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out" />
+          <Dialog.Content aria-describedby={undefined} className="fixed inset-0 z-[81] flex items-center justify-center p-4 outline-none">
+            <Dialog.Title className="sr-only">{active?.alt || "Galeria da clínica"}</Dialog.Title>
+            {active && <div className="relative flex h-full max-h-[88vh] w-full max-w-6xl items-center justify-center">
+              <img src={active.src} alt={active.alt} className="max-h-full max-w-full object-contain" />
+              <p className="absolute bottom-[-30px] left-1/2 -translate-x-1/2 text-xs tracking-[.16em] text-[#f5f2ec]">{active.label}</p>
+              <Dialog.Close aria-label="Fechar galeria" className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center border border-white/30 text-white hover:bg-white/10"><X size={20} /></Dialog.Close>
+              <button type="button" aria-label="Foto anterior" onClick={() => changeImage(-1)} className="absolute left-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-white/30 text-white hover:bg-white/10"><ArrowLeft size={19} /></button>
+              <button type="button" aria-label="Próxima foto" onClick={() => changeImage(1)} className="absolute right-0 top-1/2 flex h-11 w-11 translate-y-[-50%] items-center justify-center border border-white/30 text-white hover:bg-white/10"><ArrowRight size={19} /></button>
+            </div>}
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+      <p className="sr-only">{siteConfig.address.reference}</p>
     </section>
   );
 }

@@ -1,10 +1,46 @@
+import { useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { FadeIn } from "@/components/FadeIn";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-const faqs = [
-  ["Como funciona a avaliação?", "Desde a sua chegada, pensamos na experiência: você pode aproveitar um café ou cappuccino e escolher sua música preferida. Durante a avaliação, usamos uma câmera intraoral para que você acompanhe as imagens e veja de perto o que estamos avaliando. Também utilizamos um programa de simulação para visualizar como seu sorriso poderá ficar ao final do tratamento. Essa simulação é uma referência para o planejamento; as possibilidades são conversadas com você e dependem das características de cada caso."],
-  ["A Hadiant atende quais tratamentos?", "Oferecemos avaliação, prevenção, estética, reabilitação, implantes, próteses, endodontia, periodontia, ortodontia, alinhadores transparentes, odontopediatria, cirurgia oral, placas para bruxismo e harmonização orofacial."],
-  ["Como vocês trabalham com naturalidade?", "Naturalidade é um critério desde o planejamento: respeitamos proporções, função, individualidade e o que faz sentido para o seu sorriso — sem promessas prontas."],
-  ["Como funciona o investimento e o pagamento?", "Depois da avaliação, apresentamos as possibilidades com transparência. As condições de pagamento são conversadas individualmente com a equipe, sem publicar valores que não considerem a complexidade de cada caso."],
-  ["A tecnologia substitui o cuidado humano?", "Não. Ela ajuda a visualizar, planejar e comunicar melhor. As decisões continuam sendo construídas com escuta, responsabilidade e acompanhamento próximo."],
+
+const items = [
+  ["Tenho receio de a prótese ou faceta ficar artificial. Como vocês garantem naturalidade?", "A naturalidade é planejada em conjunto: forma, cor, textura e translucidez são avaliadas em relação ao seu rosto e ao sorriso. Com o laboratório Custom Smile integrado à equipe, você participa das provas antes da finalização. Cada caso tem limites e possibilidades próprios, definidos na avaliação."],
+  ["Já tive uma experiência ruim com coroas ou próteses antigas. É possível refazer com segurança?", "Em muitos casos há alternativas, mas é importante entender primeiro a condição dos dentes, gengiva, implantes e mordida. A avaliação e os exames ajudam a explicar o que pode ser refeito, em que ordem e quais cuidados são necessários."],
+  ["É possível realizar a reabilitação oral por etapas?", "Sim. Quando clinicamente indicado, o plano pode ser organizado em fases. A equipe conversa sobre prioridades, sequência e intervalos, para que você saiba o que esperar antes de iniciar."],
+  ["Vou ficar sem dentes durante o tratamento? Como funcionam os provisórios?", "A necessidade de provisórios depende do caso e da etapa clínica. Quando indicados, eles ajudam a proteger e avaliar conforto e aparência enquanto a solução definitiva é preparada. Essa possibilidade é discutida durante o planejamento."],
+  ["O tratamento dói? Como funciona a recuperação e o número de consultas?", "A experiência e a recuperação variam conforme os procedimentos envolvidos. A equipe explica os cuidados, o acompanhamento e a previsão de consultas após avaliar sua condição clínica; não há um cronograma único para todos."],
+  ["Como funciona o investimento e as condições de pagamento?", "Após a avaliação diagnóstica, as opções são apresentadas com transparência, incluindo etapas e o que está contemplado. Possibilidades de parcelamento são conversadas individualmente. Não publicamos tabela de preços, pois o plano depende de cada caso."],
 ];
-export function FAQ() { return <section id="faq" className="bg-[#EFEEEB] py-24 md:py-32"><div className="mx-auto max-w-4xl px-5 md:px-10"><FadeIn><span className="editorial-label">PARA COMEÇAR COM CLAREZA</span><h2 className="section-title mt-5 mb-12">Perguntas honestas, respostas cuidadosas.</h2><Accordion type="single" collapsible>{faqs.map(([q, a], i) => <AccordionItem key={q} value={`faq-${i}`} className="border-[#3f3730]/15"><AccordionTrigger className="text-left text-lg text-[#3f3730] hover:text-[#9a6e3e]">{q}</AccordionTrigger><AccordionContent className="max-w-2xl text-base leading-relaxed text-[#3f3730]/70">{a}</AccordionContent></AccordionItem>)}</Accordion></FadeIn></div></section>; }
+
+export function FAQ() {
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
+  return (
+    <section id="faq" data-nav-theme="light" className="bg-[#faf8f5] py-24 md:py-32">
+      <div className="mx-auto grid max-w-7xl gap-12 px-5 md:px-10 lg:grid-cols-[.72fr_1.28fr] lg:gap-24">
+        <FadeIn className="lg:sticky lg:top-28 lg:self-start">
+          <span className="editorial-label">DÚVIDAS FREQUENTES</span>
+          <h2 className="section-title mt-5 text-[#1e1d1b]">Clareza antes de <span className="display-serif italic text-[#9e7d44]">qualquer decisão.</span></h2>
+          <p className="mt-5 max-w-sm text-sm leading-[1.9] text-[#5c574f]">Entender as etapas também faz parte do cuidado. Se ainda tiver alguma dúvida, converse com a equipe.</p>
+          <a href="#contact" className="mt-7 inline-flex border-b border-[#b8965a] pb-2 text-[9px] font-semibold uppercase tracking-[.16em] text-[#8a6d4b]">Falar com a equipe</a>
+        </FadeIn>
+        <div className="border-t border-[#e2d9ce]">
+          {items.map(([question, answer], index) => {
+            const isOpen = openIndex === index;
+            return (
+              <FadeIn key={question} delay={index * 0.035}>
+                <div className="border-b border-[#e2d9ce]">
+                  <h3>
+                    <button type="button" id={`faq-trigger-${index}`} aria-expanded={isOpen} aria-controls={`faq-panel-${index}`} onClick={() => setOpenIndex(isOpen ? null : index)} className="flex w-full items-center justify-between gap-6 py-6 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#b8965a]">
+                      <span className="font-serif text-lg leading-snug text-[#282521] md:text-xl">{question}</span>
+                      <ChevronDown size={18} className={`shrink-0 text-[#9e7d44] transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`} />
+                    </button>
+                  </h3>
+                  <div id={`faq-panel-${index}`} role="region" aria-labelledby={`faq-trigger-${index}`} hidden={!isOpen} className="pb-6 pr-10 text-sm leading-[1.9] text-[#6d665d]">{answer}</div>
+                </div>
+              </FadeIn>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}

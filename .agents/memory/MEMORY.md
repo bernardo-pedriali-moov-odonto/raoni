@@ -1,1 +1,3 @@
-- [Trilho de tratamentos](treatment-scroll-rail.md) — preservar o trilho em tela cheia controlado pelo scroll vertical, com prévia à direita e textos sempre visíveis.
+- [Apresentação dos tratamentos](treatment-scroll-rail.md) — preservar cards com ícones, sem imagens, e textos sempre visíveis.
+- [Identidade visual preservada](visual-identity.md) — adaptar o conteúdo à Raoni sem trocar as fontes existentes nem abandonar a estrutura sofisticada do projeto.
+- [Proteção no servidor de prévia](preview-security.md) — recusas de acesso a arquivos privados geram erros no logger do Vite, mas não devem encerrar o servidor.

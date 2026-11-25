@@ -1,38 +1,57 @@
 import { useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
-import brandLogo from "@assets/729648989_17979701607046022_4830402795257935377_n_-_Editado-re_1788614102834.png";
-import brandMark from "@assets/Code_Generated_Image_1788616777320.png";
+import { Menu, MessageCircle, X } from "lucide-react";
+import { BrandLogotype } from "@/components/BrandLogotype";
+import { whatsappLink } from "@/config/siteConfig";
 
-const whatsapp = "https://wa.me/5585999378716?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20Hadiant%20Clinic%20e%20gostaria%20de%20agendar%20uma%20avalia%C3%A7%C3%A3o.";
+const links = [
+  ["Reabilitação Oral", "#rehabilitation"],
+  ["Custom Smile", "#custom-smile"],
+  ["Tratamentos", "#treatments"],
+  ["A Clínica", "#clinic"],
+  ["Dúvidas", "#faq"],
+];
+
 export function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const links = [["A clínica", "#about"], ["Tratamentos", "#treatments"], ["Equipe", "#specialist"], ["Contato", "#contact"]];
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 8);
+    const handleScroll = () => setScrolled(window.scrollY > 12);
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  return <nav className={`sticky left-0 right-0 top-0 z-50 px-5 py-4 transition-[background-color,box-shadow,border-color] duration-500 ease-out md:px-10 ${
-    scrolled
-      ? "border-b border-[#3f3730]/10 bg-[#EFEEEB]/90 shadow-[0_8px_30px_rgba(63,55,48,0.08)] backdrop-blur-md"
-      : "border-b border-transparent bg-[#EFEEEB]"
-  }`}>
-    <div className="mx-auto flex max-w-7xl items-center justify-between">
-      <a href="#hero" aria-label="Hadiant Clinic, início">
-        <img src={brandMark} alt="Hadiant Clinic" className="h-10 w-10 object-contain md:hidden" />
-        <img src={brandLogo} alt="Hadiant Clinic" className="hidden h-16 w-auto object-contain md:block" />
-      </a>
-      <div className="hidden items-center gap-8 md:flex">{links.map(([name, href]) => <a key={name} href={href} className="shine-link text-xs uppercase tracking-[0.13em] text-[#3f3730]/75 hover:text-[#9a6e3e]">{name}</a>)}</div>
-      <a href={whatsapp} target="_blank" rel="noreferrer" className="hidden rounded-full bg-[#3f3730] px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.15em] text-[#EFDCB5] transition hover:bg-[#9a6e3e] md:block">Agendar avaliação</a>
-      <button className="text-[#3f3730] md:hidden" onClick={() => setOpen(!open)} aria-label={open ? "Fechar menu" : "Abrir menu"}>{open ? <X /> : <Menu />}</button>
-    </div>
-    <div className={`${open ? "max-h-96 py-4 opacity-100" : "max-h-0 opacity-0"} overflow-hidden transition-all md:hidden`}>
-      {links.map(([name, href]) => <a key={name} href={href} onClick={() => setOpen(false)} className="block border-t border-[#3f3730]/10 py-4 text-sm text-[#3f3730]">{name}</a>)}
-      <a href={whatsapp} target="_blank" rel="noreferrer" className="mt-2 block rounded-full bg-[#3f3730] px-5 py-3 text-center text-xs uppercase tracking-[0.12em] text-[#EFDCB5]">Agendar avaliação</a>
-    </div>
-  </nav>;
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const close = () => setOpen(false);
+  return (
+    <header className={`fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,box-shadow] duration-300 ${scrolled ? "border-[#e2d9ce] bg-[#faf8f5]/95 shadow-[0_6px_24px_rgba(24,24,26,.05)] backdrop-blur-md" : "border-[#e2d9ce]/70 bg-[#faf8f5]/85 backdrop-blur-md"}`}>
+      <nav aria-label="Navegação principal" className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-14">
+        <a href="#hero" aria-label="Raoni Odontologia Estética — início" onClick={close} className="shrink-0"><BrandLogotype /></a>
+        <div className="hidden items-center gap-6 xl:flex">{links.map(([name, href]) => <a key={href} href={href} className="shine-link whitespace-nowrap text-[9px] font-medium uppercase tracking-[.12em] text-[#5c574f] transition-colors hover:text-[#8a6d4b]">{name}</a>)}</div>
+        <div className="hidden items-center gap-5 xl:flex">
+          <a aria-label="WhatsApp da clínica" href={whatsappLink()} target="_blank" rel="noreferrer" className="text-[#8a6d4b] transition hover:text-[#1e1d1b]"><MessageCircle size={17} strokeWidth={1.5} /></a>
+          <a href="#contact" className="inline-flex min-h-11 items-center bg-[#18181a] px-5 text-[9px] font-semibold uppercase tracking-[.14em] text-white transition-colors hover:bg-[#9e7d44]">Agendar avaliação</a>
+        </div>
+        <button type="button" aria-label={open ? "Fechar menu" : "Abrir menu"} aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen((value) => !value)} className="flex h-11 w-11 items-center justify-center border border-[#e2d9ce] text-[#1e1d1b] xl:hidden">
+          {open ? <X size={19} /> : <Menu size={19} />}
+        </button>
+      </nav>
+      <div id="mobile-navigation" hidden={!open} className="border-t border-[#e2d9ce] bg-[#faf8f5] px-5 pb-6 pt-2 shadow-[0_18px_28px_rgba(24,24,26,.08)] xl:hidden">
+        <nav aria-label="Navegação móvel" className="flex flex-col">
+          {links.map(([name, href], index) => <a key={href} href={href} onClick={close} className="border-b border-[#e2d9ce] py-4 text-sm text-[#403c36]">{`0${index + 1}`} <span className="ml-3">{name}</span></a>)}
+        </nav>
+        <div className="mt-5 grid grid-cols-[1fr_auto] gap-3">
+          <a href="#contact" onClick={close} className="flex min-h-12 items-center justify-center bg-[#18181a] text-[9px] font-semibold uppercase tracking-[.14em] text-white">Agendar avaliação</a>
+          <a aria-label="Abrir conversa no WhatsApp" href={whatsappLink()} target="_blank" rel="noreferrer" className="flex h-12 w-12 items-center justify-center border border-[#d8cfc3] text-[#8a6d4b]"><MessageCircle size={18} /></a>
+        </div>
+      </div>
+    </header>
+  );
 }
