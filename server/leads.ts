@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
-import type { Express } from "express";
+import express, { type Express, type ErrorRequestHandler, type Request, type Response } from "express";
 import { leadSchema, type LeadInput, type StoredLead } from "../shared/leads";
 import { storage, type LeadStorage } from "./storage";
+import { createLeadProtection } from "./lead-protection";
 
 export async function persistLead(input: LeadInput, repository: LeadStorage = storage) {
   const lead: StoredLead = {
@@ -26,8 +27,20 @@ export async function persistLead(input: LeadInput, repository: LeadStorage = st
   return await repository.createLead(lead);
 }
 
-export function registerLeadRoutes(app: Express, repository: LeadStorage = storage) {
-  app.post("/api/leads", async (req, res) => {
+export function registerLeadRoutes(
+  app: Express,
+  repository: LeadStorage = storage,
+  protection = createLeadProtection(),
+) {
+  const invalidBody: ErrorRequestHandler = (error, _req, res, _next) => {
+    // JSON parser errors contain the raw body: never forward or log them.
+    res.status(error?.type === "entity.too.large" ? 413 : 400).json({
+      message: error?.type === "entity.too.large"
+        ? "Sua solicitação excedeu o tamanho permitido. Reduza a mensagem e tente novamente."
+        : "Não foi possível ler sua solicitação. Confira os campos e tente novamente.",
+    });
+  };
+  app.post("/api/leads", protection.requests, express.json({ limit: "32kb" }), invalidBody, async (req: Request, res: Response) => {
     res.setHeader("Cache-Control", "no-store");
     const parsed = leadSchema.safeParse(req.body);
     if (!parsed.success) {
@@ -37,6 +50,7 @@ export function registerLeadRoutes(app: Express, repository: LeadStorage = stora
       });
       return;
     }
+    if (!await protection.submission(req, res, parsed.data.whatsapp)) return;
     try {
       const lead = await persistLead(parsed.data, repository);
       res.status(201).json({

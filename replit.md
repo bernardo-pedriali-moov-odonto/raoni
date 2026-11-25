@@ -35,9 +35,12 @@ The existing section components cover navigation, hero, patient concerns, Custom
 - Attribution is captured from the landing URL and retained for the browser session. Storage restrictions must not block form submission.
 - `server/leads.ts` awaits PostgreSQL persistence via `server/storage.ts` in the separate `leads` table, with timestamp, attribution and pending CRM/Clinicorp status. No external CRM/webhook is connected.
 - A database failure returns 503 with a safe retry message, never success or a local-file fallback. Never echo contact payloads or raw database errors in logs or responses. There is no public endpoint for reading leads.
+- Abuse protection uses atomic PostgreSQL counters in `lead_rate_limits`, shared by all instances. Keep `SESSION_SECRET` stable and identical across instances: it signs a one-day HttpOnly/SameSite visitor cookie and HMACs contact/browser keys. Missing secret or unavailable protection fails safely with 503; no in-memory fallback.
+- Limits: 300 requests/minute overall, 20/minute per signed browser; valid submissions additionally allow 3 per WhatsApp, 5 per browser and 100 overall per 15 minutes. Attempts count, blocked retries never extend expiry. The general ceilings also cover bots that discard cookies or rotate contacts; browser/contact limits alone are not bot identity proof. No IP or forwarded header is trusted or stored, avoiding shared-network lockouts. These are moderate-traffic clinic defaults, not a substitute for upstream DDoS protection.
+- Limited responses use 429 with `Retry-After`. The form keeps all fields, shows a countdown, and enables retry automatically. An indexed, bounded cleanup removes expired counters during traffic. Leads have a dedicated 32 KB JSON parser after request protection; malformed/oversized body errors never log or echo raw payloads.
 - Existing JSON files in `.local/private/leads/` remain untouched, private, excluded from Git/deployment bundles and blocked by Vite's filesystem deny list. They are not automatically imported; new contacts go only to PostgreSQL.
 - Schema changes use `npm run db:push` in development and Replit's schema diff during publishing for production. Never run schema changes at application startup or in the production build.
-- Tests: `npx tsx --test server/leads.test.ts server/leads.integration.test.ts` (requires the development database; creates and removes only a synthetic record).
+- Tests: `npx tsx --test server/leads.test.ts server/leads.integration.test.ts server/lead-protection.test.ts server/lead-protection.integration.test.ts` (requires the development database; synthetic records and counters are cleaned up).
 
 ## Existing database
 

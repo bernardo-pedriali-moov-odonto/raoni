@@ -1,9 +1,10 @@
-import { FormEvent, useRef, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { ArrowRight, CheckCircle2, Clock3, Instagram, LoaderCircle, MapPin, MessageCircle, Navigation, Phone, ShieldCheck } from "lucide-react";
 import { leadInterests, leadSchema, type LeadInput } from "@shared/leads";
 import { FadeIn } from "@/components/FadeIn";
 import { siteConfig, whatsappLink } from "@/config/siteConfig";
 import { getAttribution } from "@/lib/attribution";
+import { leadRetrySeconds } from "@/lib/lead-retry";
 
 type FormState = "idle" | "sending" | "success" | "error";
 const encodedAddress = encodeURIComponent(siteConfig.address.mapsQuery);
@@ -24,9 +25,25 @@ export function Contact() {
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const formRef = useRef<HTMLFormElement>(null);
+  const sendingRef = useRef(false);
+  const [retryUntil, setRetryUntil] = useState(0);
+  const [retrySeconds, setRetrySeconds] = useState(0);
+
+  useEffect(() => {
+    if (!retryUntil) return;
+    const update = () => {
+      const remaining = Math.max(0, Math.ceil((retryUntil - Date.now()) / 1000));
+      setRetrySeconds(remaining);
+      if (!remaining) setRetryUntil(0);
+    };
+    update();
+    const timer = window.setInterval(update, 500);
+    return () => window.clearInterval(timer);
+  }, [retryUntil]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (sendingRef.current || Date.now() < retryUntil) return;
     setError("");
     setFieldErrors({});
     const candidate = {
@@ -43,6 +60,7 @@ export function Contact() {
       return;
     }
     setStatus("sending");
+    sendingRef.current = true;
     try {
       const response = await fetch("/api/leads", {
         method: "POST",
@@ -50,8 +68,13 @@ export function Contact() {
         credentials: "include",
         body: JSON.stringify(parsed.data as LeadInput),
       });
-      const result = await response.json().catch(() => ({})) as { message?: string };
-      if (!response.ok) throw new Error(result.message || "Não foi possível enviar agora. Tente novamente.");
+      const result = await response.json().catch(() => ({})) as { message?: string; retryAfterSeconds?: number };
+      if (!response.ok) {
+        const wait = leadRetrySeconds(response.status, response.headers.get("Retry-After"), result.retryAfterSeconds);
+        setRetrySeconds(wait);
+        setRetryUntil(wait ? Date.now() + wait * 1000 : 0);
+        throw new Error(result.message || "Não foi possível enviar agora. Tente novamente.");
+      }
       setStatus("success");
       setName("");
       setWhatsapp("");
@@ -60,6 +83,8 @@ export function Contact() {
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "Não foi possível enviar agora. Tente novamente.");
       setStatus("error");
+    } finally {
+      sendingRef.current = false;
     }
   }
 
@@ -106,9 +131,10 @@ export function Contact() {
                       <textarea id="lead-observations" value={observations} onChange={(e) => setObservations(e.target.value)} maxLength={2000} rows={3} className="form-field resize-y" placeholder="Se quiser, conte um pouco mais sobre sua necessidade." />
                       {fieldErrors.observations && <p className="mt-1 text-xs text-[#9b3e32]">{fieldErrors.observations}</p>}
                     </div>
-                    {error && <div role="alert" className="flex items-start justify-between gap-4 border border-[#c9857b]/50 bg-[#fbf4f2] p-4 text-xs leading-relaxed text-[#80392f]"><span>{error}</span><button type="button" onClick={() => formRef.current?.requestSubmit()} className="shrink-0 underline underline-offset-2">Tentar novamente</button></div>}
-                    <button type="submit" disabled={status === "sending"} className="flex min-h-14 w-full items-center justify-center gap-3 bg-[#18181a] px-6 text-[10px] font-semibold uppercase tracking-[.16em] text-white transition-colors hover:bg-[#9e7d44] disabled:cursor-wait disabled:opacity-70">
-                      {status === "sending" ? <><LoaderCircle size={16} className="animate-spin" /> Enviando solicitação…</> : <>Solicitar avaliação <ArrowRight size={14} /></>}
+                    {error && <div role="alert" className="flex items-start justify-between gap-4 border border-[#c9857b]/50 bg-[#fbf4f2] p-4 text-xs leading-relaxed text-[#80392f]"><span>{error}</span><button type="button" disabled={status === "sending" || retrySeconds > 0} onClick={() => formRef.current?.requestSubmit()} className="shrink-0 underline underline-offset-2 disabled:cursor-wait disabled:opacity-60">Tentar novamente</button></div>}
+                    {retrySeconds > 0 && <p role="timer" aria-live="off" className="text-xs text-[#80392f]">Você poderá tentar novamente em {Math.floor(retrySeconds / 60)}:{String(retrySeconds % 60).padStart(2, "0")}. Seus dados foram mantidos.</p>}
+                    <button type="submit" disabled={status === "sending" || retrySeconds > 0} className="flex min-h-14 w-full items-center justify-center gap-3 bg-[#18181a] px-6 text-[10px] font-semibold uppercase tracking-[.16em] text-white transition-colors hover:bg-[#9e7d44] disabled:cursor-wait disabled:opacity-70">
+                      {status === "sending" ? <><LoaderCircle size={16} className="animate-spin" /> Enviando solicitação…</> : retrySeconds > 0 ? "Aguarde para tentar novamente" : <>Solicitar avaliação <ArrowRight size={14} /></>}
                     </button>
                     <div className="flex items-start gap-2 text-[10px] leading-relaxed text-[#827b71]"><ShieldCheck size={14} className="mt-0.5 shrink-0 text-[#9e7d44]" /><span>Seus dados serão usados apenas para retorno sobre sua solicitação. Consulte a <a href="#privacy" className="underline underline-offset-2 hover:text-[#8a6d4b]">Política de Privacidade</a>. Ao enviar, você concorda em ser contatado pela equipe sobre este pedido.</span></div>
                   </form>

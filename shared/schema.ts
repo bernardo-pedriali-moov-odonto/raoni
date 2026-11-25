@@ -1,4 +1,4 @@
-import { pgTable, text, serial, timestamp, uuid, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, timestamp, uuid, jsonb, integer, index } from "drizzle-orm/pg-core";
 import type { StoredLead } from "./leads";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -37,3 +37,10 @@ export const leads = pgTable("leads", {
   attribution: jsonb("attribution").$type<StoredLead["attribution"]>().notNull(),
   integration: jsonb("integration").$type<StoredLead["integration"]>().notNull(),
 });
+
+// Only opaque HMAC keys and short-lived counters; never contact details or IPs.
+export const leadRateLimits = pgTable("lead_rate_limits", {
+  key: text("key").primaryKey(),
+  hits: integer("hits").notNull(),
+  resetsAt: timestamp("resets_at", { withTimezone: true }).notNull(),
+}, (table) => [index("lead_rate_limits_expiry_idx").on(table.resetsAt)]);

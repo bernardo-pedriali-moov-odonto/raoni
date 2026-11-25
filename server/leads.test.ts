@@ -6,6 +6,7 @@ import { leadSchema, leadInterests } from "../shared/leads";
 import type { StoredLead } from "../shared/leads";
 import { persistLead, registerLeadRoutes } from "./leads";
 import type { LeadStorage } from "./storage";
+import { createLeadProtection } from "./lead-protection";
 
 const input = {
   name: "Paciente Teste",
@@ -56,8 +57,13 @@ test("persists concurrent leads without losing attribution", async () => {
 
 async function withApi(repository: LeadStorage, run: (base: string) => Promise<void>) {
   const app = express();
-  app.use(express.json());
-  registerLeadRoutes(app, repository);
+  registerLeadRoutes(app, repository, createLeadProtection({
+    secret: () => "test-only-secret",
+    store: {
+      async consume() { return { allowed: true, retryAfterSeconds: 60 }; },
+      async prune() {},
+    },
+  }));
   const server = app.listen(0, "127.0.0.1");
   await new Promise<void>((resolve) => server.once("listening", resolve));
   try {
