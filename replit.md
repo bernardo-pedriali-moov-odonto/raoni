@@ -4,17 +4,18 @@
 
 Public Brazilian Portuguese website for a premium dental clinic in Alphaville, Barueri/SP. The core message is natural-looking oral rehabilitation and prostheses through direct collaboration with Custom Smile laboratory. Dedicated campaign pages cover general dentistry, ceramic veneers and implants.
 
-Preserve the existing sophisticated visual language and font families when editing. Do not add reviews, testimonials, old patient before/after photos, treatment prices, or guaranteed-result claims.
+Preserve the existing sophisticated visual language and Home font families when editing. Specialty pages intentionally have distinct directions per the user's redesign. Do not add invented reviews, testimonials, unauthorized before/after photos, treatment prices, or guaranteed-result claims.
 
 ## Stack
 
 - React 18, TypeScript, Vite, Tailwind CSS, Framer Motion, Lucide.
 - Wouter routing: Home `/`, `/clinico-geral`, `/lentes`, `/implantes`, with safe fallback to Home and route-aware scrolling.
-- Each route has its own page entry (`HomePage`, `ClinicoGeralPage`, `LentesPage`, `ImplantesPage`). Specialty entries share the complete `SpecialtyLanding` layout but never render Home. The header exposes four direct tabs with active-page styling; its CTA scrolls to the current page's `#agendar` form. The old `#contact` anchor remains compatible.
+- Each route has its own page entry (`HomePage`, `ClinicoGeralPage`, `LentesPage`, `ImplantesPage`). The three specialties have distinct page compositions and never render Home. The header exposes four direct tabs with active-page styling; its CTA scrolls to the current page's `#agendar` form. The old `#contact` anchor remains compatible.
 - Existing DM Sans body/headings, Cormorant Garamond editorial accents and Libre Baskerville serif utilities.
 - Express 5 backend; `npm run dev` serves the app on port 5000.
 - `npm run check` checks TypeScript; `npm run build` bundles frontend and server.
 - `npm run test:pages` checks route-exclusive content, all four navigation tabs, active-page indicators, form origins and selected interests. The test config enables automatic JSX for the Node test runner.
+- `npm run test:specialty-ui` checks the specialty interactions in a browser-like DOM: implant tabs, multiple triage choices, missing-image fallbacks and comparison activation after both photos load.
 
 ## Editable clinic information
 
@@ -30,7 +31,9 @@ Clinic and team photographs supplied by the user are under `client/public/images
 
 The existing section components cover navigation, hero, patient concerns, Custom Smile and four planning stages, icon-only treatment cards, clinic gallery/lightbox, configurable team, FAQ, contact form/map and footer/privacy dialog.
 
-The three specialty pages reuse the actual clinic gallery, contact form/map, navigation, footer and portrait fallback. Each has its own educational content, professional focus, FAQ, WhatsApp message and route metadata. Display the exact private-care qualification below primary calls to action and contact forms. Clinical cases remain hidden by default via `showCases`; never invent cases or publish documentation without authorization.
+The three specialty pages share peripheral clinic gallery, contact form/map, navigation, footer and portrait fallback, but not the complete page layout. Lentes is ivory/editorial with a naturality study and comparisons; Implantes is dark-first with an interactive solution explorer and integrated-lab comparison; Clínico Geral is sand/sage with selected-reason WhatsApp triage and a six-step vertical journey. Home remains unchanged. Specialty typography can use the requested Plus Jakarta Sans and Cormorant Garamond without changing Home fonts.
+
+Each specialty has its own educational content, professional focus, FAQ, WhatsApp message and metadata via `useSpecialtyPage`. Display the exact private-care qualification below primary calls to action and contact forms. Home's `showCases` stays false. Independent `showLentesCases` and `showImplantesCases` default true for prepared comparison areas, but no patient results appear until the corresponding authorized images are supplied. Missing photos get page-themed fallbacks, not invented clinical images. Asset filenames and recommended proportions are in `GUIA_ASSETS.md`.
 
 ## Leads
 

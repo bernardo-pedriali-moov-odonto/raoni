@@ -40,14 +40,15 @@ for (const slug of ["clinico-geral", "lentes", "implantes"] as const) {
     for (const [otherSlug, otherPage] of Object.entries(siteConfig.landingPages)) {
       if (otherSlug !== slug) assert.ok(!html.includes(otherPage.headline));
     }
-    assert.ok(html.includes(page.headline));
+    const headline = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1]
+      .replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+    assert.equal(headline, page.headline);
     assert.ok(html.includes(page.cro));
     assert.match(html, new RegExp(`name="pageOrigin"[^>]*value="${slug}"`));
     assert.ok(html.includes(`selected="">${page.interest}</option>`));
     assert.ok(html.split(notice).length >= 3, "Notice must appear below hero CTAs and the form");
     assert.ok(html.includes("google.com/maps"));
     assert.ok(html.includes("wa.me/5511967408035"));
-    assert.ok(!html.includes("CASOS CLÍNICOS AUTORIZADOS"));
     assert.ok(!html.includes("MINI BIO"));
     assert.equal(page.pillars.length, 4);
     assert.equal(page.faqs.length, 4);
@@ -74,4 +75,20 @@ test("unknown routes have safe Home content instead of a broken page", () => {
   const html = render("/pagina-inexistente");
   assert.ok(html.includes("Reabilitação oral e próteses com"));
   assert.match(html, /name="pageOrigin"[^>]*value="home"/);
+});
+
+test("specialty comparison flags can be switched independently without enabling Home cases", () => {
+  const originalLentes = siteConfig.showLentesCases;
+  const originalImplantes = siteConfig.showImplantesCases;
+  try {
+    Object.assign(siteConfig, { showLentesCases: false, showImplantesCases: true });
+    assert.ok(!render("/lentes").includes(siteConfig.specialtyAssets.lentes.cases[0].before));
+    assert.ok(render("/implantes").includes(siteConfig.specialtyAssets.implantes.cases[0].before));
+    Object.assign(siteConfig, { showLentesCases: true, showImplantesCases: false });
+    assert.ok(render("/lentes").includes(siteConfig.specialtyAssets.lentes.cases[0].before));
+    assert.ok(!render("/implantes").includes(siteConfig.specialtyAssets.implantes.cases[0].before));
+    assert.equal(siteConfig.showCases, false);
+  } finally {
+    Object.assign(siteConfig, { showLentesCases: originalLentes, showImplantesCases: originalImplantes });
+  }
 });

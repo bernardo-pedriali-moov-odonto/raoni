@@ -21,6 +21,72 @@ export const siteConfig = {
   showTeamSection: true,
   gtmId: undefined as string | undefined, // Opt in only after analytics consent/configuration. Example: "GTM-5RN6FFVL"
   showCases: false,
+  // Independent specialty switches. Home's showCases does not override these.
+  // Image pairs must be supplied and authorized before any patient results are shown.
+  showLentesCases: true,
+  showImplantesCases: true,
+  specialtyAssets: {
+    lentes: {
+      hero: "/images/lentes-hero.jpg",
+      detail: "/images/lentes-detalhe-ceramica.jpg",
+      cases: [
+        { id: "lentes-01", title: "Caso 01", before: "/images/lentes-caso-01-antes.jpg", after: "/images/lentes-caso-01-depois.jpg" },
+        { id: "lentes-02", title: "Caso 02", before: "/images/lentes-caso-02-antes.jpg", after: "/images/lentes-caso-02-depois.jpg" },
+      ],
+    },
+    implantes: {
+      hero: "/images/implantes-hero.jpg",
+      laboratory: "/images/implantes-laboratorio.jpg",
+      cases: [
+        { id: "implantes-01", title: "Reabilitação oral", before: "/images/implantes-caso-01-antes.jpg", after: "/images/implantes-caso-01-depois.jpg" },
+      ],
+    },
+    "clinico-geral": {
+      hero: "/images/clinico-hero.jpg",
+      care: "/images/clinico-atendimento.jpg",
+    },
+  },
+  generalTriageReasons: [
+    "Quero fazer check-up e limpeza preventiva",
+    "Estou com dor ou sensibilidade",
+    "Dente quebrado ou restauração antiga",
+    "Tenho medo de dentista e busco atendimento tranquilo",
+    "Quero avaliar a saúde bucal antes de iniciar estética/implantes",
+  ],
+  implantSolutions: [
+    {
+      id: "unitario",
+      label: "Implante Unitário",
+      description: "Reposição de um dente ausente com planejamento conjunto do implante e da coroa, considerando a gengiva, a mordida e os dentes vizinhos.",
+      indication: "Para quem perdeu um dente e deseja avaliar uma reposição fixa, após análise da saúde bucal e da condição óssea.",
+      stages: "Avaliação e exames, planejamento, instalação e período de cicatrização conforme o caso. O uso de provisório e a sequência da coroa definitiva são definidos individualmente.",
+      whatsappMessage: "Olá! Vim pela página de Implantes da Raoni e gostaria de uma avaliação para implante unitário.",
+    },
+    {
+      id: "protocolo",
+      label: "Prótese Protocolo (Fixa)",
+      description: "Uma prótese fixa de arcada completa apoiada em implantes, planejada em conjunto com o laboratório Custom Smile para função, encaixe e aparência natural.",
+      indication: "Para quem perdeu todos os dentes de uma arcada, usa dentadura móvel ou precisa avaliar uma reabilitação completa.",
+      stages: "O plano considera cirurgia, provas e acompanhamento. Provisórios e carga imediata só são considerados quando há indicação clínica e estabilidade adequada dos implantes; não são garantidos para todos.",
+      whatsappMessage: "Olá! Vim pela página de Implantes da Raoni e gostaria de avaliar uma prótese protocolo fixa.",
+    },
+    {
+      id: "troca",
+      label: "Troca de Próteses Antigas",
+      description: "Avaliação de coroas e próteses antigas que incomodam, apresentam desgaste ou já não atendem às necessidades de mastigação e estética.",
+      indication: "Para quem sente a prótese solta, desconforto ao mastigar ou deseja entender se é possível renovar um trabalho anterior.",
+      stages: "Antes de trocar, a equipe avalia dentes, gengiva, implantes existentes e mordida. A necessidade de reparos, provisórios ou etapas adicionais é explicada no planejamento.",
+      whatsappMessage: "Olá! Vim pela página de Implantes da Raoni e gostaria de avaliar a troca de uma prótese antiga.",
+    },
+    {
+      id: "complexos",
+      label: "Casos Complexos & Mordida",
+      description: "Planejamento de reabilitações que envolvem diferentes dentes, perda de estrutura, condição óssea ou alterações de mordida e função.",
+      indication: "Para quem tem dificuldade para mastigar, histórico de tratamentos anteriores ou necessidades que não se resolvem com a reposição de um único dente.",
+      stages: "Diagnóstico clínico e exames orientam prioridades e possíveis fases, inclusive enxertos quando indicados. O cronograma e as alternativas de provisório dependem da avaliação individual.",
+      whatsappMessage: "Olá! Vim pela página de Implantes da Raoni e gostaria de uma avaliação para um caso complexo de reabilitação e mordida.",
+    },
+  ],
   authorizedCases: [] as { title: string; description: string; image: string; alt: string }[],
   team: [
     {

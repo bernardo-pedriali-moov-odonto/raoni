@@ -5,6 +5,6 @@ description: Restrição do usuário para adaptações da landing page.
 
 “Mantenha a mesma estrutura de sessões e identidade sofisticada, mantendo as fontes iguais o projeto atual.”
 
-**Why:** O usuário repetiu essa orientação ao enviar o prompt da Raoni. A preservação das fontes existentes prevalece sobre a sugestão de novas fontes no prompt.
+**Why:** O usuário repetiu essa orientação ao adaptar a Home para Raoni. Ela não deve impedir mudanças nas páginas de especialidades quando um pedido posterior as determinar explicitamente.
 
-**How to apply:** Adaptar o conteúdo e as fotos conforme o material fornecido, mantendo a linguagem visual do projeto em vez de criar um site com outra identidade.
+**How to apply:** Preservar a Home ao trabalhar nas especialidades e seguir o escopo visual do pedido atual. Não aplicar uma mudança de fonte ou de layout da especialidade ao restante do site sem solicitação.
