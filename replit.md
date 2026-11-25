@@ -10,9 +10,11 @@ Preserve the existing sophisticated visual language and font families when editi
 
 - React 18, TypeScript, Vite, Tailwind CSS, Framer Motion, Lucide.
 - Wouter routing: Home `/`, `/clinico-geral`, `/lentes`, `/implantes`, with safe fallback to Home and route-aware scrolling.
+- Each route has its own page entry (`HomePage`, `ClinicoGeralPage`, `LentesPage`, `ImplantesPage`). Specialty entries share the complete `SpecialtyLanding` layout but never render Home. The header exposes four direct tabs with active-page styling; its CTA scrolls to the current page's `#agendar` form. The old `#contact` anchor remains compatible.
 - Existing DM Sans body/headings, Cormorant Garamond editorial accents and Libre Baskerville serif utilities.
 - Express 5 backend; `npm run dev` serves the app on port 5000.
 - `npm run check` checks TypeScript; `npm run build` bundles frontend and server.
+- `npm run test:pages` checks route-exclusive content, all four navigation tabs, active-page indicators, form origins and selected interests. The test config enables automatic JSX for the Node test runner.
 
 ## Editable clinic information
 

@@ -93,7 +93,8 @@ export function Contact({ pageOrigin = "home", initialInterest = "", whatsappMes
   }
 
   return (
-    <section id="contact" data-nav-theme="light" className="bg-[#f2ede6] py-24 md:py-32">
+    <section id="agendar" data-nav-theme="light" className="scroll-mt-[76px] bg-[#f2ede6] py-24 md:py-32">
+      <span id="contact" aria-hidden="true" className="block scroll-mt-[76px]" />
       <div className="mx-auto max-w-7xl px-5 md:px-10">
         <div className="mb-12 max-w-3xl"><span className="editorial-label">PRÓXIMO PASSO</span><h2 className="section-title mt-5 text-[#1e1d1b]">Agende sua avaliação <span className="display-serif italic text-[#9e7d44]">personalizada.</span></h2><p className="mt-5 text-sm leading-[1.9] text-[#5c574f]">Nossa equipe responderá diretamente para alinhar o melhor horário para sua consulta em Alphaville.</p></div>
         <div className="grid gap-4 lg:grid-cols-[1.08fr_.92fr]">

@@ -13,10 +13,33 @@ function render(path: string) {
   return renderToStaticMarkup(createElement(Router, { ssrPath: path }, createElement(App)));
 }
 
+function checkNavigation(html: string, activePath: string) {
+  const desktop = html.match(/<nav aria-label="Navegação principal"[\s\S]*?<\/nav>/)?.[0];
+  assert.ok(desktop);
+  for (const [path, label] of [["/", "Início"], ["/clinico-geral", "Clínico Geral"], ["/lentes", "Lentes"], ["/implantes", "Implantes"]]) {
+    assert.ok(desktop.includes(`href="${path}"`));
+    assert.ok(desktop.includes(`>${label}</a>`));
+  }
+  const activeLinks = desktop.match(/<a\b[^>]*aria-current="page"[^>]*>/g) || [];
+  assert.equal(activeLinks.length, 1);
+  assert.ok(activeLinks[0].includes(`href="${activePath}"`));
+  assert.ok(desktop.includes('href="#agendar"'));
+  assert.ok(!desktop.includes("Tratamentos"));
+  assert.ok(html.includes('id="agendar"'));
+  assert.equal((html.match(/<h1\b/g) || []).length, 1);
+  assert.equal((html.match(/<main\b/g) || []).length, 1);
+}
+
 for (const slug of ["clinico-geral", "lentes", "implantes"] as const) {
   test(`${slug}: dedicated content, valid preselected interest, attribution field and private-care notice`, () => {
     const page = siteConfig.landingPages[slug];
     const html = render(`/${slug}`);
+    checkNavigation(html, `/${slug}`);
+    assert.ok(!html.includes("Reabilitação oral e próteses com"));
+    assert.ok(!html.includes('id="team"'));
+    for (const [otherSlug, otherPage] of Object.entries(siteConfig.landingPages)) {
+      if (otherSlug !== slug) assert.ok(!html.includes(otherPage.headline));
+    }
     assert.ok(html.includes(page.headline));
     assert.ok(html.includes(page.cro));
     assert.match(html, new RegExp(`name="pageOrigin"[^>]*value="${slug}"`));
@@ -38,6 +61,7 @@ for (const slug of ["clinico-geral", "lentes", "implantes"] as const) {
 
 test("Home retains direct specialty links, a home form and the mobile photo treatment", () => {
   const html = render("/");
+  checkNavigation(html, "/");
   for (const slug of ["clinico-geral", "lentes", "implantes"]) {
     assert.ok(html.includes(`href="/${slug}"`));
   }

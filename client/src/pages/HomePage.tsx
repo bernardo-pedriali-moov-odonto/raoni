@@ -13,7 +13,7 @@ import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { siteConfig } from "@/config/siteConfig";
 import { captureAttribution } from "@/lib/attribution";
 
-export default function Home() {
+export default function HomePage() {
   useEffect(() => {
     document.title = "Raoni Odontologia Estética | Reabilitação Oral em Alphaville";
     const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');

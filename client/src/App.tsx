@@ -4,20 +4,20 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import Home from "./pages/Home";
-import SpecialtyLanding from "./pages/SpecialtyLanding";
+import HomePage from "./pages/HomePage";
+import ClinicoGeralPage from "./pages/ClinicoGeralPage";
+import LentesPage from "./pages/LentesPage";
+import ImplantesPage from "./pages/ImplantesPage";
 import { siteConfig } from "@/config/siteConfig";
 
 function ScrollToTop() {
   const [location] = useLocation();
   useEffect(() => {
+    window.scrollTo(0, 0);
     const hash = window.location.hash.slice(1);
+    if (!hash) return;
     const timer = window.setTimeout(() => {
-      if (hash) {
-        document.getElementById(hash)?.scrollIntoView({ behavior: "instant" });
-      } else {
-        window.scrollTo({ top: 0, behavior: "instant" });
-      }
+      document.getElementById(hash)?.scrollIntoView({ behavior: "instant" });
     }, 40);
     return () => window.clearTimeout(timer);
   }, [location]);
@@ -34,11 +34,11 @@ function Router() {
 
   return (
     <Switch>
-      <Route path="/" component={Home} />
-      <Route path="/clinico-geral"><SpecialtyLanding key="clinico-geral" slug="clinico-geral" /></Route>
-      <Route path="/lentes"><SpecialtyLanding key="lentes" slug="lentes" /></Route>
-      <Route path="/implantes"><SpecialtyLanding key="implantes" slug="implantes" /></Route>
-      <Route><Home /></Route>
+      <Route path="/" component={HomePage} />
+      <Route path="/clinico-geral" component={ClinicoGeralPage} />
+      <Route path="/lentes" component={LentesPage} />
+      <Route path="/implantes" component={ImplantesPage} />
+      <Route><HomePage /></Route>
     </Switch>
   );
 }

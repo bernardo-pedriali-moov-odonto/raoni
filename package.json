@@ -8,6 +8,7 @@
     "build": "tsx script/build.ts",
     "start": "NODE_ENV=production node dist/index.cjs",
     "check": "tsc",
+    "test:pages": "tsx --tsconfig tsconfig.test.json --test client/src/pages/landing-pages.test.ts",
     "db:push": "drizzle-kit push"
   },
   "dependencies": {
