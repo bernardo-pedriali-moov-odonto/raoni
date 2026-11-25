@@ -16,7 +16,7 @@ export function Hero() {
           <FadeIn><p className="editorial-label mb-6 flex items-center gap-3"><span className="h-px w-8 bg-[#b8965a]" /> ALPHAVILLE · REABILITAÇÃO ORAL & ESTÉTICA</p></FadeIn>
           <FadeIn delay={0.08}>
             <h1 className="max-w-[760px] text-[clamp(2.6rem,4.8vw,4.6rem)] font-normal leading-[.99] tracking-[-.055em] text-[#1e1d1b]">
-              Reabilitação oral e próteses com <span className="display-serif italic text-[#9e7d44]">aparência natural</span> — mesmo em casos complexos.
+              Reabilitação oral e próteses com <span className="display-serif italic text-[#9e7d44]">aparência natural</span>, inclusive em casos complexos.
             </h1>
           </FadeIn>
           <FadeIn delay={0.16}>
