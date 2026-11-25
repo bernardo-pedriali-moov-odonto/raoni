@@ -15,24 +15,31 @@ export const siteConfig = {
   },
   openingHours: "[INSERIR HORÁRIO DE ATENDIMENTO]",
   technicalResponsible: {
-    name: "[INSERIR NOME DO RESPONSÁVEL TÉCNICO]",
-    cro: "[INSERIR CRO-SP]",
+    name: "Dr. Lucas Antonio Ianoni", // [CONFIRMAR SE É O RT DA CLÍNICA]
+    cro: "CRO-SP 145814",
   },
   showTeamSection: true,
   team: [
     {
-      name: "[INSERIR NOME — PROFISSIONAL 1]",
-      role: "[INSERIR ESPECIALIDADE / CARGO]",
-      cro: "[INSERIR CRO-SP]",
-      bio: "[INSERIR MINI BIO PROFISSIONAL FOCADA EM REABILITAÇÃO ORAL E ATENDIMENTO PERSONALIZADO]",
+      name: "Dr. Lucas Antonio Ianoni",
+      role: "Cirurgião-Dentista", // [COMPLETAR ESPECIALIDADE]
+      cro: "CRO-SP 145814",
+      bio: "[INSERIR MINI BIO PROFISSIONAL]",
+      image: "/images/equipe-02.jpg",
+    },
+    {
+      name: "Dra. Thais Limara Caramella Rodrigues Alves",
+      role: "Cirurgiã-Dentista", // [COMPLETAR ESPECIALIDADE]
+      cro: "CRO-SP 182535-PV",
+      bio: "[INSERIR MINI BIO PROFISSIONAL]",
       image: "/images/equipe-01.jpg",
     },
     {
-      name: "[INSERIR NOME — PROFISSIONAL 2]",
-      role: "[INSERIR ESPECIALIDADE / CARGO]",
-      cro: "[INSERIR CRO-SP]",
-      bio: "[INSERIR MINI BIO PROFISSIONAL FOCADA EM PLANEJAMENTO ESTÉTICO E PRÓTESES NATURAIS]",
-      image: "/images/equipe-02.jpg",
+      name: "Dra. Verônica Paula do Nascimento",
+      role: "Cirurgiã-Dentista", // [COMPLETAR ESPECIALIDADE]
+      cro: "CRO-SP 177272-PV",
+      bio: "[INSERIR MINI BIO PROFISSIONAL]",
+      image: "/images/equipe-03.jpg", // Ainda sem foto profissional — exibir fallback elegante
     },
   ],
   whatsappMessages: {
