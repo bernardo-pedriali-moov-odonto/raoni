@@ -2,3 +2,4 @@
 - [Identidade visual preservada](visual-identity.md) — adaptar o conteúdo à Raoni sem trocar as fontes existentes nem abandonar a estrutura sofisticada do projeto.
 - [Proteção no servidor de prévia](preview-security.md) — recusas de acesso a arquivos privados geram erros no logger do Vite, mas não devem encerrar o servidor.
 - [Navegação por especialidade](specialty-navigation.md) — manter quatro abas visíveis e páginas completas; especialidades não são âncoras nem conteúdo embutido na Home.
+- [Animações nos testes DOM](dom-animation-testing.md) — Happy DOM exige remover a propriedade animate para usar o driver JS do Framer sem rejeições no encerramento.

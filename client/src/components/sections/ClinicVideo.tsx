@@ -25,11 +25,11 @@ export function ClinicVideo() {
           <FadeIn><span className="editorial-label">A CLÍNICA · ALPHAVILLE</span><h2 className="section-title mt-5 text-[#1e1d1b]">Um ambiente pensado para <span className="display-serif italic text-[#9e7d44]">tranquilidade e precisão.</span></h2></FadeIn>
           <FadeIn delay={0.1}><p className="max-w-md text-sm leading-[1.9] text-[#5c574f] lg:justify-self-end">Um espaço reservado em frente ao Shopping Iguatemi Alphaville, com scanner digital, raio-x digital e uma sala dedicada ao planejamento individualizado.</p><p className="mt-4 flex items-center gap-2 text-[10px] uppercase tracking-[.14em] text-[#8a6d4b] lg:justify-self-end"><MapPin size={14} /> Alphaville Industrial · Barueri</p></FadeIn>
         </div>
-        <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {images.map((image, index) => (
-            <FadeIn key={image.src} delay={index * 0.06} className={index === 0 ? "col-span-2 row-span-2" : ""}>
-              <button type="button" onClick={() => setActiveIndex(index)} aria-label={`Ampliar foto: ${image.label}`} className={`group relative block w-full overflow-hidden bg-[#e5ddd2] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b8965a] ${index === 0 ? "aspect-[1.15] md:aspect-[1.12]" : "aspect-[1.03]"}`}>
-                <img src={image.src} alt={image.alt} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.035]" />
+            <FadeIn key={image.src} delay={index * 0.06}>
+              <button type="button" onClick={() => setActiveIndex(index)} aria-label={`Ampliar foto: ${image.label}`} className="group relative block aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#e5ddd2] text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b8965a]">
+                <img src={image.src} alt={image.alt} loading="lazy" className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.035]" />
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#18181a]/65 to-transparent px-4 pb-4 pt-12 text-[9px] font-medium uppercase tracking-[.18em] text-white md:px-6 md:pb-6">{image.label}</span>
               </button>
             </FadeIn>

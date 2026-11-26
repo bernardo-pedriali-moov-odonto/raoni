@@ -6,16 +6,15 @@ import { Footer } from "@/components/sections/Footer";
 import { Navbar } from "@/components/sections/Navbar";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { TeamPortrait } from "@/components/TeamPortrait";
-import { BeforeAfter, SpecialtyMedia } from "@/components/specialty/SpecialtyMedia";
+import { SpecialtyMedia } from "@/components/specialty/SpecialtyMedia";
+import { BeforeAfterSlider } from "@/components/specialty/BeforeAfterSlider";
 import { siteConfig, whatsappLink } from "@/config/siteConfig";
 import { useSpecialtyPage } from "@/hooks/useSpecialtyPage";
-import { navigateTabs } from "@/lib/tabNavigation";
 
 const ethics = "Imagens meramente ilustrativas de casos clínicos reais documentados. Os resultados variam conforme as características biológicas e o planejamento individual de cada paciente.";
 
 export default function LentesPage() {
   const page = useSpecialtyPage("lentes");
-  const [activeCase, setActiveCase] = useState(0);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const assets = siteConfig.specialtyAssets.lentes;
   const message = siteConfig.whatsappMessages[page.message];
@@ -87,14 +86,11 @@ export default function LentesPage() {
       {siteConfig.showLentesCases && (
         <section className="bg-[#FDFCFA] py-20 sm:py-28">
           <div className="mx-auto max-w-[1280px] px-5 sm:px-10">
-            <div className="mb-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-              <div><p className="specialty-label text-[#9a7845]">COMPARADOR INTERATIVO</p><h2 className="mt-4 max-w-2xl text-5xl font-normal leading-[.92] sm:text-7xl">O cuidado está no <em className="italic text-[#a7834e]">processo.</em></h2></div>
-              <div className="flex gap-2" role="tablist" aria-label="Selecionar caso clínico de lentes">
-                {assets.cases.map((item, index) => <button key={item.id} id={`lentes-case-tab-${item.id}`} role="tab" aria-controls={`lentes-case-panel-${item.id}`} aria-selected={activeCase === index} tabIndex={activeCase === index ? 0 : -1} onClick={() => setActiveCase(index)} onKeyDown={event => navigateTabs(event, index, assets.cases.length, setActiveCase)} className={`specialty-tab border-b px-3 py-3 text-[9px] uppercase tracking-[.16em] ${activeCase === index ? "text-[#8f7040]" : "border-[#ded5c9] text-[#81796d]"}`}>Caso 0{index + 1}</button>)}
-              </div>
+            <div className="mb-10">
+              <p className="specialty-label text-[#9a7845]">COMPARADOR INTERATIVO</p><h2 className="mt-4 max-w-2xl text-5xl font-normal leading-[.92] sm:text-7xl">O cuidado está no <em className="italic text-[#a7834e]">processo.</em></h2>
             </div>
-            <p className="mb-8 max-w-xl text-xs leading-[1.9] text-[#777066]">A indicação e os resultados dependem da avaliação clínica individual. Nenhuma imagem de caso é exibida sem um par válido e autorizado.</p>
-            {assets.cases[activeCase] && <div id={`lentes-case-panel-${assets.cases[activeCase].id}`} role="tabpanel" aria-labelledby={`lentes-case-tab-${assets.cases[activeCase].id}`} className="max-w-[860px]"><BeforeAfter key={assets.cases[activeCase].id} item={assets.cases[activeCase]} ethicalNote={ethics} /></div>}
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">{assets.cases.map((item) => <BeforeAfterSlider key={item.id} item={item} />)}</div>
+            <p className="mt-6 max-w-3xl text-[10px] leading-relaxed text-[#777066]">{ethics}</p>
           </div>
         </section>
       )}

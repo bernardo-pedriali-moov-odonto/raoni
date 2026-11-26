@@ -33,20 +33,20 @@ As páginas `/clinico-geral`, `/lentes` e `/implantes` reutilizam os retratos e 
 
 - A LP de Clínico Geral usa a foto enviada da Dra. Verônica em `/images/equipe-03.jpg`; o monograma **VN** permanece somente como proteção caso a imagem não carregue.
 - A LP de Lentes usa `/images/equipe-01.jpg` e a LP de Implantes usa `/images/equipe-02.jpg`.
-- As três páginas compartilham a galeria institucional com as fotos `/images/clinica-recepcao.jpg`, `/images/clinica-balcao.jpg`, `/images/clinica-consultorio.jpg` e `/images/clinica-planejamento.jpg`, incluindo lightbox.
+- As três páginas compartilham a galeria institucional com as fotos `/images/clinica-recepcao.jpg`, `/images/clinica-balcao.jpg`, `/images/clinica-consultorio.jpg` e `/images/clinica-planejamento.jpg`, incluindo lightbox. Todos os quadros têm proporção 4:3, cantos arredondados e grid simétrico.
 - A Home mantém `showCases: false`. As páginas de Lentes e Implantes têm controles independentes: `showLentesCases: true` e `showImplantesCases: true`. Esses controles exibem os espaços de comparação; não autorizam publicar casos sem consentimento.
 - Nenhuma imagem de caso clínico foi fornecida. Até o envio das duas fotos de cada par, exibir somente placeholders temáticos, sem simular resultados. O comparador só deve liberar a interação depois que ambas as imagens carregarem.
 - Os textos de cada página e as mensagens de WhatsApp ficam em `siteConfig.landingPages` e `siteConfig.whatsappMessages`. As minibios aprovadas vêm de `siteConfig.team`, identificadas pelo CRO de cada profissional.
 
 ## Novas fotografias por especialidade
 
-Salvar os arquivos em **`client/public/images/`**, com os nomes abaixo em minúsculas e extensão `.jpg`. No navegador, a URL começa com **`/images/`**, nunca `/public/images/`. Os caminhos ficam em `siteConfig.specialtyAssets`.
+Salvar os arquivos em **`client/public/images/`**, com os nomes e extensões abaixo. No navegador, a URL começa com **`/images/`**, nunca `/public/images/`. Os caminhos das especialidades ficam em `siteConfig.specialtyAssets`.
 
 Enquanto uma imagem não carregar, o espaço mantém sua proporção e exibe um placeholder nas cores da página, ícone de câmera e o badge `Aguardando: nome-do-arquivo.jpg`. O badge aparece apenas após falha de carregamento; uma foto válida o substitui automaticamente no próximo acesso.
 
-**Fotos recebidas e aplicadas:** `lentes-hero.jpg`, `lentes-detalhe-ceramica.jpg`, `implantes-hero.jpg`, `implantes-laboratorio.jpg` e `clinico-atendimento.jpg`.
+**Fotos recebidas e aplicadas:** `lentes-hero.jpg`, `lentes-detalhe-ceramica.jpg`, `hero-implantes.png`, `implantes-laboratorio.jpg`, `hero-clinica-geral.jpg`, `clinico-atendimento.jpg` e `clinica-streetview.jpg`. O retrato de Implantes mantém o PNG original com transparência sobre o fundo taupe; a foto anterior `implantes-hero.jpg` permanece arquivada, sem uso no hero.
 
-**Ainda pendentes:** `clinico-hero.jpg` e os pares de antes/depois listados abaixo. As cinco fotos recebidas são usadas somente nos espaços correspondentes de apresentação, planejamento e atendimento; não são apresentadas como casos de antes/depois.
+**Ainda pendentes:** somente os pares de antes/depois listados abaixo. As fotos recebidas são usadas nos espaços de apresentação, planejamento, atendimento e localização; não representam casos de antes/depois. O bloco de localização em todas as páginas alterna entre a fachada e o mapa, mantendo o link externo de rotas.
 
 ### Lentes — marfim e dourado, composição editorial
 
@@ -54,29 +54,33 @@ Enquanto uma imagem não carregar, o espaço mantém sua proporção e exibe um 
 | --- | --- | --- |
 | `lentes-hero.jpg` | Fotografia principal, enquadramento vertical | 4:5 |
 | `lentes-detalhe-ceramica.jpg` | Macro de cerâmica e detalhes de naturalidade | 4:5 |
-| `lentes-caso-01-antes.jpg` | Caso autorizado 01, antes | 4:3 |
-| `lentes-caso-01-depois.jpg` | Caso autorizado 01, depois | 4:3, idêntica à foto anterior |
-| `lentes-caso-02-antes.jpg` | Caso autorizado 02, antes | 4:3 |
-| `lentes-caso-02-depois.jpg` | Caso autorizado 02, depois | 4:3, idêntica à foto anterior |
+| `lentes-caso-01-antes.jpg` | Caso autorizado 01, antes | 4:5 |
+| `lentes-caso-01-depois.jpg` | Caso autorizado 01, depois | 4:5, idêntica à foto anterior |
+| `lentes-caso-02-antes.jpg` | Caso autorizado 02, antes | 4:5 |
+| `lentes-caso-02-depois.jpg` | Caso autorizado 02, depois | 4:5, idêntica à foto anterior |
 
 Retrato da Dra. Thais já disponível: `equipe-01.jpg`.
 
-### Implantes — grafite profundo e dourado metálico
+### Implantes — marrom pastel e taupe
 
 | Arquivo esperado | Uso | Proporção recomendada |
 | --- | --- | --- |
-| `implantes-hero.jpg` | Fotografia principal estrutural | 4:5 |
+| `hero-implantes.png` | Retrato da senhora sorrindo, hero | 4:5, com recorte central |
 | `implantes-laboratorio.jpg` | Planejamento e laboratório Custom Smile | 4:3 |
-| `implantes-caso-01-antes.jpg` | Reabilitação autorizada, antes | 4:3 |
-| `implantes-caso-01-depois.jpg` | Reabilitação autorizada, depois | 4:3, idêntica à foto anterior |
+| `implantes-caso-01-antes.jpg` | Protocolo total, antes | 4:5 |
+| `implantes-caso-01-depois.jpg` | Protocolo total, depois | 4:5, idêntica à foto anterior |
+| `implantes-caso-02-antes.jpg` | Reabilitação completa, antes | 4:5 |
+| `implantes-caso-02-depois.jpg` | Reabilitação completa, depois | 4:5, idêntica à foto anterior |
+| `implantes-caso-03-antes.jpg` | Implante unitário, antes | 4:5 |
+| `implantes-caso-03-depois.jpg` | Implante unitário, depois | 4:5, idêntica à foto anterior |
 
 Retrato do Dr. Lucas já disponível: `equipe-02.jpg`.
 
-### Clínico Geral — areia e verde-sálvia mineral
+### Clínico Geral — areia e taupe, sem verde
 
 | Arquivo esperado | Uso | Proporção recomendada |
 | --- | --- | --- |
-| `clinico-hero.jpg` | Banner acolhedor do atendimento | Panorâmica 2,15:1; recorte 16:9 no celular |
+| `hero-clinica-geral.jpg` | Atendimento com exame panorâmico na tela | Panorâmica 2,15:1; recorte 16:9 no celular |
 | `clinico-atendimento.jpg` | Consulta explicativa, câmera intraoral e conforto | 5:4; área central segura para recorte 4:5 no celular |
 
 A foto enviada da Dra. Verônica **já está disponível** em `equipe-03.jpg`. Não substituí-la por uma imagem genérica ou por um placeholder.

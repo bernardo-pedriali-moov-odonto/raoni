@@ -31,7 +31,7 @@ function checkNavigation(html: string, activePath: string) {
 }
 
 for (const slug of ["clinico-geral", "lentes", "implantes"] as const) {
-  test(`${slug}: dedicated content, valid preselected interest, attribution field and private-care notice`, () => {
+  test(`${slug}: dedicated content, contextual direct contact and private-care notice`, () => {
     const page = siteConfig.landingPages[slug];
     const html = render(`/${slug}`);
     checkNavigation(html, `/${slug}`);
@@ -44,9 +44,13 @@ for (const slug of ["clinico-geral", "lentes", "implantes"] as const) {
       .replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
     assert.equal(headline, page.headline);
     assert.ok(html.includes(page.cro));
-    assert.match(html, new RegExp(`name="pageOrigin"[^>]*value="${slug}"`));
-    assert.ok(html.includes(`selected="">${page.interest}</option>`));
-    assert.ok(html.split(notice).length >= 3, "Notice must appear below hero CTAs and the form");
+    assert.ok(html.includes(`data-page-origin="${slug}"`));
+    assert.ok(!/<form\b|<input\b[^>]*name="pageOrigin"|<select\b/.test(html));
+    assert.ok(html.split(notice).length >= 3, "Notice must appear below hero CTAs and direct contact");
+    assert.ok(html.includes("/images/clinica-streetview.jpg"));
+    assert.ok(html.includes("Fachada (Street View)"));
+    assert.ok(html.includes("Mapa Interativo"));
+    assert.ok(html.includes(siteConfig.instagramUrl));
     assert.ok(html.includes("google.com/maps"));
     assert.ok(html.includes("wa.me/5511967408035"));
     assert.ok(!html.includes("MINI BIO"));
@@ -60,13 +64,16 @@ for (const slug of ["clinico-geral", "lentes", "implantes"] as const) {
   });
 }
 
-test("Home retains direct specialty links, a home form and the mobile photo treatment", () => {
+test("Home retains direct specialty links, direct contact and the mobile photo treatment", () => {
   const html = render("/");
   checkNavigation(html, "/");
   for (const slug of ["clinico-geral", "lentes", "implantes"]) {
     assert.ok(html.includes(`href="/${slug}"`));
   }
-  assert.match(html, /name="pageOrigin"[^>]*value="home"/);
+  assert.ok(html.includes('data-page-origin="home"'));
+  assert.ok(!html.includes("<form"));
+  assert.ok(html.includes("Conversar pelo WhatsApp"));
+  assert.ok(html.includes("/images/clinica-streetview.jpg"));
   assert.ok(html.includes("opacity-25 md:hidden"));
   assert.ok(!html.includes("MINI BIO"));
 });
@@ -74,7 +81,7 @@ test("Home retains direct specialty links, a home form and the mobile photo trea
 test("unknown routes have safe Home content instead of a broken page", () => {
   const html = render("/pagina-inexistente");
   assert.ok(html.includes("Reabilitação oral e próteses com"));
-  assert.match(html, /name="pageOrigin"[^>]*value="home"/);
+  assert.ok(html.includes('data-page-origin="home"'));
 });
 
 test("specialty comparison flags can be switched independently without enabling Home cases", () => {

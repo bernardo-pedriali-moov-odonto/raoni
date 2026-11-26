@@ -39,19 +39,22 @@ test("each implant tab has its own complete content and personalized WhatsApp li
   assert.equal(getImplantSolutionMessage("unknown"), siteConfig.whatsappMessages.lpImplantes);
 });
 
-test("independent specialty case areas have two lenses pairs and one implant pair", () => {
+test("independent specialty case areas have two lenses pairs and three implant pairs", () => {
   assert.equal(siteConfig.showLentesCases, true);
   assert.equal(siteConfig.showImplantesCases, true);
   assert.equal(siteConfig.showCases, false);
   assert.equal(siteConfig.specialtyAssets.lentes.cases.length, 2);
-  assert.equal(siteConfig.specialtyAssets.implantes.cases.length, 1);
+  assert.equal(siteConfig.specialtyAssets.implantes.cases.length, 3);
+  assert.deepEqual(siteConfig.specialtyAssets.implantes.cases.map(item => item.title), [
+    "PROTOCOLO TOTAL", "REABILITAÇÃO COMPLETA", "IMPLANTE UNITÁRIO",
+  ]);
   const paths = [
     siteConfig.specialtyAssets.lentes.hero, siteConfig.specialtyAssets.lentes.detail,
     siteConfig.specialtyAssets.implantes.hero, siteConfig.specialtyAssets.implantes.laboratory,
     siteConfig.specialtyAssets["clinico-geral"].hero, siteConfig.specialtyAssets["clinico-geral"].care,
     ...[...siteConfig.specialtyAssets.lentes.cases, ...siteConfig.specialtyAssets.implantes.cases].flatMap(pair => [pair.before, pair.after]),
   ];
-  assert.equal(paths.length, 12);
-  assert.equal(new Set(paths).size, 12);
-  for (const path of paths) assert.match(path, /^\/images\/[a-z0-9-]+\.jpg$/);
+  assert.equal(paths.length, 16);
+  assert.equal(new Set(paths).size, 16);
+  for (const path of paths) assert.match(path, /^\/images\/[a-z0-9-]+\.(jpg|png)$/);
 });

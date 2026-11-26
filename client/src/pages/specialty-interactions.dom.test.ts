@@ -23,11 +23,13 @@ for (const key of ["getComputedStyle", "requestAnimationFrame", "cancelAnimation
   Object.defineProperty(globalThis, key, { configurable: true, value: browser[key].bind(browser) });
 }
 Object.defineProperty(globalThis, "IS_REACT_ACT_ENVIRONMENT", { configurable: true, writable: true, value: true });
+// Use Framer's JS driver: Happy DOM rejects pending Web Animations on teardown.
+Reflect.deleteProperty(browser.Element.prototype, "animate");
 browser.HTMLElement.prototype.scrollIntoView = () => {};
 let scrollRequests = 0;
 browser.scrollTo = () => { scrollRequests++; };
 
-const { render, screen, fireEvent, cleanup, within } = await import("@testing-library/react");
+const { render, screen, fireEvent, cleanup, within, act } = await import("@testing-library/react");
 const { Router } = await import("wouter");
 const { memoryLocation } = await import("wouter/memory-location");
 const { default: App } = await import("../App");
@@ -35,6 +37,7 @@ const { default: LentesPage } = await import("./LentesPage");
 const { default: ImplantesPage } = await import("./ImplantesPage");
 const { default: ClinicoGeralPage } = await import("./ClinicoGeralPage");
 const { siteConfig } = await import("../config/siteConfig");
+const { BeforeAfterSlider } = await import("../components/specialty/BeforeAfterSlider");
 
 afterEach(cleanup);
 after(async () => { await browser.happyDOM.close(); });
@@ -50,7 +53,8 @@ test("implant tabs replace the indication, stages and personalized WhatsApp mess
     const tab = screen.getByRole("tab", { name: solution.label });
     fireEvent.click(tab);
     assert.equal(tab.getAttribute("aria-selected"), "true");
-    const panel = screen.getByRole("tabpanel");
+    const panel = document.getElementById(`solution-panel-${solution.id}`);
+    assert.ok(panel);
     assert.ok(panel.textContent?.includes(solution.description));
     assert.ok(panel.textContent?.includes(solution.indication));
     assert.ok(panel.textContent?.includes(solution.stages));
@@ -77,11 +81,11 @@ test("triage supports multiple reasons, updates WhatsApp and removes deselected 
 
 test("failed new photographs get explicit themed fallbacks without replacing the clinician photo", () => {
   const { container } = render(createElement(Router, { ssrPath: "/clinico-geral" }, createElement(ClinicoGeralPage)));
-  const hero = container.querySelector('img[src="/images/clinico-hero.jpg"]');
+  const hero = container.querySelector('img[src="/images/hero-clinica-geral.jpg"]');
   assert.ok(hero);
-  assert.ok(!container.textContent?.includes("Aguardando: clinico-hero.jpg"));
+  assert.ok(!container.textContent?.includes("Aguardando: hero-clinica-geral.jpg"));
   fireEvent.error(hero);
-  assert.ok(container.textContent?.includes("Aguardando: clinico-hero.jpg"));
+  assert.ok(container.textContent?.includes("Aguardando: hero-clinica-geral.jpg"));
   assert.ok(container.querySelector('img[src="/images/equipe-03.jpg"]'));
 });
 
@@ -101,7 +105,6 @@ test("case comparison stays unavailable on missing images and works once both im
   fireEvent.change(slider, { target: { value: "72" } });
   assert.equal((slider as HTMLInputElement).value, "72");
   assert.ok(container.querySelector(".specialty-case-after")?.getAttribute("style")?.includes("72%"));
-  fireEvent.click(screen.getByRole("tab", { name: "Caso 02" }));
   assert.ok(screen.getByRole("slider", { name: /Caso 02/i }).hasAttribute("disabled"));
   assert.ok(container.querySelector(`img[src="${siteConfig.specialtyAssets.lentes.cases[1].before}"]`));
 });
@@ -121,7 +124,7 @@ test("the six-step journey expands and collapses the selected step", () => {
 
 test("implant solution tabs can be activated with arrows and Home/End keys", () => {
   render(createElement(Router, { ssrPath: "/implantes" }, createElement(ImplantesPage)));
-  const tabs = screen.getAllByRole("tab");
+  const tabs = within(screen.getByRole("tablist", { name: "Opções de reabilitação" })).getAllByRole("tab");
   tabs[0].focus();
   fireEvent.keyDown(tabs[0], { key: "ArrowDown" });
   assert.equal(browser.document.activeElement, tabs[1]);
@@ -140,7 +143,8 @@ test("desktop and mobile route links swap complete pages and request scrolling t
     const nav = within(screen.getByRole("navigation", { name: "Navegação principal" }));
     fireEvent.click(nav.getByRole("link", { name: label, exact: true }));
     assert.equal(within(screen.getByRole("navigation", { name: "Navegação principal" })).getByRole("link", { name: label, exact: true }).getAttribute("aria-current"), "page");
-    assert.equal(container.querySelector<HTMLInputElement>('input[name="pageOrigin"]')?.value, slug);
+    assert.equal(container.querySelector("#agendar")?.getAttribute("data-page-origin"), slug);
+    assert.equal(container.querySelector("form"), null);
     assert.equal(browser.document.title, siteConfig.landingPages[slug].title);
     assert.equal(container.querySelectorAll("main").length, 1);
     assert.equal(container.querySelector("#team"), null);
@@ -150,6 +154,85 @@ test("desktop and mobile route links swap complete pages and request scrolling t
   const mobile = within(screen.getByRole("navigation", { name: "Páginas" }));
   fireEvent.click(mobile.getByRole("link", { name: "Início", exact: true }));
   assert.ok(container.querySelector("#team"));
-  assert.equal(container.querySelector<HTMLInputElement>('input[name="pageOrigin"]')?.value, "home");
+  assert.equal(container.querySelector("#agendar")?.getAttribute("data-page-origin"), "home");
   assert.equal(screen.getByRole("button", { name: "Abrir menu" }).getAttribute("aria-expanded"), "false");
+});
+
+test("direct contact keeps contextual WhatsApp and switches facade/map with keyboard support", () => {
+  const { container } = render(createElement(Router, { ssrPath: "/clinico-geral" }, createElement(ClinicoGeralPage)));
+  const contact = container.querySelector<HTMLElement>("#agendar");
+  assert.ok(contact);
+  assert.equal(contact.querySelector("form, input, select, textarea"), null);
+  const whatsapp = within(contact).getByRole("link", { name: /Conversar pelo WhatsApp/i });
+  assert.equal(new URL(whatsapp.getAttribute("href")!).searchParams.get("text"), siteConfig.whatsappMessages.lpClinicoGeral);
+  assert.equal(within(contact).getByRole("link", { name: siteConfig.instagramHandle }).getAttribute("href"), siteConfig.instagramUrl);
+  const facade = within(contact).getByRole("tab", { name: "Fachada (Street View)" });
+  const map = within(contact).getByRole("tab", { name: "Mapa Interativo" });
+  assert.equal(facade.getAttribute("aria-selected"), "true");
+  fireEvent.keyDown(facade, { key: "ArrowRight" });
+  assert.equal(map.getAttribute("aria-selected"), "true");
+  assert.ok(within(contact).getByTitle("Mapa da Raoni Odontologia Estética em Alphaville"));
+  fireEvent.click(facade);
+  assert.equal(facade.getAttribute("aria-selected"), "true");
+  fireEvent.error(contact.querySelector('img[src="/images/clinica-streetview.jpg"]')!);
+  assert.ok(contact.textContent?.includes("Aguardando: clinica-streetview.jpg"));
+  assert.ok(within(contact).getByRole("link", { name: /Abrir rotas no Google Maps/i }));
+});
+
+test("comparison supports mouse and touch dragging and keeps missing pairs safely disabled", () => {
+  const pair = siteConfig.specialtyAssets.implantes.cases[0];
+  const { container } = render(createElement(BeforeAfterSlider, { item: pair }));
+  const slider = screen.getByRole("slider") as HTMLInputElement;
+  const frame = container.querySelector<HTMLElement>(".specialty-case-frame")!;
+  assert.ok(slider.disabled);
+  assert.ok(frame.textContent?.includes("implantes-caso-01-antes.jpg"));
+  assert.ok(frame.textContent?.includes("implantes-caso-01-depois.jpg"));
+  fireEvent.load(container.querySelector(`img[src="${pair.before}"]`)!);
+  fireEvent.load(container.querySelector(`img[src="${pair.after}"]`)!);
+  assert.equal(slider.disabled, false);
+  frame.getBoundingClientRect = () => ({ left: 100, width: 400 } as DOMRect);
+  let captured = false;
+  frame.setPointerCapture = () => { captured = true; };
+  frame.hasPointerCapture = () => captured;
+  frame.releasePointerCapture = () => { captured = false; };
+  function pointer(type: string, pointerType: string, clientX: number) {
+    const event = new browser.Event(type, { bubbles: true });
+    Object.defineProperties(event, { pointerType: { value: pointerType }, pointerId: { value: 1 }, clientX: { value: clientX } });
+    fireEvent(frame, event);
+  }
+  for (const pointerType of ["mouse", "touch"]) {
+    pointer("pointerdown", pointerType, 200);
+    assert.equal(slider.value, "25");
+    pointer("pointermove", pointerType, 400);
+    assert.equal(slider.value, "75");
+    pointer("pointerup", pointerType, 400);
+    assert.equal(captured, false);
+  }
+});
+
+test("journey activates the centered step without undoing a manual choice during expansion", () => {
+  const OriginalObserver = globalThis.IntersectionObserver;
+  const callbacks: IntersectionObserverCallback[] = [];
+  class ControlledObserver extends OriginalObserver {
+    constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+      super(callback, options);
+      if (options?.rootMargin === "-44% 0px -44% 0px") callbacks.push(callback);
+    }
+  }
+  Object.defineProperty(globalThis, "IntersectionObserver", { configurable: true, value: ControlledObserver });
+  try {
+    const { container } = render(createElement(Router, { ssrPath: "/clinico-geral" }, createElement(ClinicoGeralPage)));
+    const steps = [...container.querySelectorAll<HTMLElement>("[data-journey-index]")];
+    const buttons = steps.map(step => step.querySelector("button")!);
+    const callback = callbacks[0];
+    assert.ok(callback);
+    const centered = () => callback([{ isIntersecting: true, intersectionRatio: 0.7, target: steps[3] } as IntersectionObserverEntry], {} as IntersectionObserver);
+    act(centered);
+    assert.equal(buttons[3].getAttribute("aria-expanded"), "true");
+    fireEvent.click(buttons[3]);
+    act(centered);
+    assert.equal(buttons[3].getAttribute("aria-expanded"), "false");
+  } finally {
+    Object.defineProperty(globalThis, "IntersectionObserver", { configurable: true, value: OriginalObserver });
+  }
 });

@@ -35,14 +35,16 @@ export const siteConfig = {
       ],
     },
     implantes: {
-      hero: "/images/implantes-hero.jpg",
+      hero: "/images/hero-implantes.png",
       laboratory: "/images/implantes-laboratorio.jpg",
       cases: [
-        { id: "implantes-01", title: "Reabilitação oral", before: "/images/implantes-caso-01-antes.jpg", after: "/images/implantes-caso-01-depois.jpg" },
+        { id: "implantes-01", title: "PROTOCOLO TOTAL", before: "/images/implantes-caso-01-antes.jpg", after: "/images/implantes-caso-01-depois.jpg" },
+        { id: "implantes-02", title: "REABILITAÇÃO COMPLETA", before: "/images/implantes-caso-02-antes.jpg", after: "/images/implantes-caso-02-depois.jpg" },
+        { id: "implantes-03", title: "IMPLANTE UNITÁRIO", before: "/images/implantes-caso-03-antes.jpg", after: "/images/implantes-caso-03-depois.jpg" },
       ],
     },
     "clinico-geral": {
-      hero: "/images/clinico-hero.jpg",
+      hero: "/images/hero-clinica-geral.jpg",
       care: "/images/clinico-atendimento.jpg",
     },
   },
