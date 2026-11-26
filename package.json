@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "NODE_ENV=development tsx server/index.ts",
     "build": "tsx script/build.ts",
+    "build:hosting": "tsx script/build-hosting.ts",
     "start": "NODE_ENV=production node dist/index.cjs",
     "check": "tsc",
     "test:pages": "tsx --tsconfig tsconfig.test.json --test client/src/pages/landing-pages.test.ts client/src/lib/specialtyInteractions.test.ts",
