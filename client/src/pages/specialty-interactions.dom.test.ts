@@ -211,42 +211,42 @@ test("comparison supports mouse and touch dragging and keeps missing pairs safel
   }
 });
 
-test("scroll highlights journey steps without opening or closing their descriptions", () => {
-  const OriginalObserver = globalThis.IntersectionObserver;
-  const callbacks: IntersectionObserverCallback[] = [];
-  class ControlledObserver extends OriginalObserver {
-    constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
-      super(callback, options);
-      if (options?.rootMargin === "-40% 0px -40% 0px") callbacks.push(callback);
-    }
-  }
-  Object.defineProperty(globalThis, "IntersectionObserver", { configurable: true, value: ControlledObserver });
-  try {
+test("scroll selects the circle nearest the viewport midpoint without changing descriptions", async () => {
     const { container } = render(createElement(Router, { ssrPath: "/clinico-geral" }, createElement(ClinicoGeralPage)));
     const steps = [...container.querySelectorAll<HTMLElement>("[data-journey-index]")];
     const buttons = steps.map(step => step.querySelector("button")!);
-    const callback = callbacks[0];
-    assert.ok(callback);
-    const centered = () => callback([{ isIntersecting: true, intersectionRatio: 0.7, target: steps[3] } as IntersectionObserverEntry], {} as IntersectionObserver);
-    act(centered);
+    let centerIndex = 3;
+    steps.forEach((step, index) => {
+      step.querySelector<HTMLElement>(".specialty-step-number")!.getBoundingClientRect = () => ({
+        top: browser.innerHeight / 2 + (index - centerIndex) * 90 - 21.5,
+        height: 43,
+      } as DOMRect);
+    });
+    const scroll = async () => {
+      await act(async () => {
+        fireEvent.scroll(browser);
+        await new Promise(resolve => browser.requestAnimationFrame(() => resolve(null)));
+      });
+    };
+    await scroll();
     assert.equal(buttons[3].getAttribute("aria-current"), "step");
     assert.equal(buttons[3].getAttribute("aria-expanded"), "false");
     assert.equal(buttons[0].getAttribute("aria-expanded"), "true");
     fireEvent.click(buttons[3]);
-    act(centered);
+    centerIndex = 3.6;
+    await scroll();
+    assert.equal(buttons[4].getAttribute("aria-current"), "step");
     assert.equal(buttons[3].getAttribute("aria-expanded"), "true");
-    act(() => callback([
-      { isIntersecting: false, intersectionRatio: 0, target: steps[3] } as IntersectionObserverEntry,
-      { isIntersecting: true, intersectionRatio: 1, target: steps[5] } as IntersectionObserverEntry,
-    ], {} as IntersectionObserver));
+    centerIndex = 5;
+    await scroll();
     assert.equal(buttons[5].getAttribute("aria-current"), "step");
     assert.equal(buttons[5].getAttribute("aria-expanded"), "false");
     assert.equal(buttons[3].getAttribute("aria-expanded"), "true");
+    centerIndex = 3.4;
+    await scroll();
+    assert.equal(buttons[3].getAttribute("aria-current"), "step");
     fireEvent.click(buttons[3]);
     assert.equal(buttons[3].getAttribute("aria-expanded"), "false");
-  } finally {
-    Object.defineProperty(globalThis, "IntersectionObserver", { configurable: true, value: OriginalObserver });
-  }
 });
 
 test("bento gallery includes five photos and the lightbox navigates and closes", () => {

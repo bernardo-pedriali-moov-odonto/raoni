@@ -26,21 +26,40 @@ export default function ClinicoGeralPage() {
   const progressScale = useSpring(scrollYProgress, { stiffness: 120, damping: 24, restDelta: 0.001 });
   useEffect(() => {
     const section = journeyRef.current;
-    if (!section || typeof IntersectionObserver === "undefined") return;
-    const visibleSteps = new Map<Element, number>();
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) visibleSteps.set(entry.target, entry.intersectionRatio);
-        else visibleSteps.delete(entry.target);
+    if (!section) return;
+    const circles = Array.from(section.querySelectorAll<HTMLElement>(".specialty-step-number"));
+    let frame: number | null = null;
+    let highlighted = 0;
+    const updateHighlight = () => {
+      frame = null;
+      const middle = window.innerHeight / 2;
+      let nearest = highlighted;
+      let distance = Infinity;
+      circles.forEach((circle, index) => {
+        const bounds = circle.getBoundingClientRect();
+        const nextDistance = Math.abs(bounds.top + bounds.height / 2 - middle);
+        if (nextDistance < distance) {
+          distance = nextDistance;
+          nearest = index;
+        }
+      });
+      // Only colors change on scroll; expansion remains exclusively manual.
+      if (nearest !== highlighted) {
+        highlighted = nearest;
+        setActiveStep(nearest);
       }
-      const centered = Array.from(visibleSteps).sort((a, b) => b[1] - a[1])[0]?.[0];
-      if (centered) {
-        const index = Number((centered as HTMLElement).dataset.journeyIndex);
-        if (Number.isFinite(index)) setActiveStep(index);
-      }
-    }, { rootMargin: "-40% 0px -40% 0px", threshold: [0, 0.5, 1] });
-    section.querySelectorAll<HTMLElement>("[data-journey-index]").forEach((step) => observer.observe(step));
-    return () => observer.disconnect();
+    };
+    const scheduleHighlight = () => {
+      if (frame === null) frame = window.requestAnimationFrame(updateHighlight);
+    };
+    window.addEventListener("scroll", scheduleHighlight, { passive: true });
+    window.addEventListener("resize", scheduleHighlight);
+    scheduleHighlight();
+    return () => {
+      if (frame !== null) window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", scheduleHighlight);
+      window.removeEventListener("resize", scheduleHighlight);
+    };
   }, []);
   const baseMessage = siteConfig.whatsappMessages[page.message];
   const message = selectedReasons.length ? getTriageMessage(selectedReasons) : baseMessage;
