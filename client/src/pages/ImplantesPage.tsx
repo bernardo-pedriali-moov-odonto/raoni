@@ -39,8 +39,8 @@ export default function ImplantesPage() {
             </div>
             <p className="mt-4 max-w-xl text-[10px] leading-relaxed text-[#6E5D4E]">Atendimento exclusivamente particular. Não atendemos SUS, convênios ou planos de saúde.</p>
           </div>
-          <figure className="mx-auto w-full max-w-[360px] lg:col-span-5 lg:max-w-[400px]">
-            <div className="relative aspect-[4/3] max-h-[360px] overflow-hidden rounded-2xl border border-[#D6C7B7] bg-[#F3ECE4] shadow-[0_12px_32px_rgba(74,55,38,.10)]">
+          <figure className="mx-auto w-full max-w-[420px] lg:col-span-5 lg:max-w-[520px]">
+            <div className="relative aspect-[6/5] max-h-[440px] overflow-hidden rounded-2xl border border-[#D6C7B7] bg-[#F3ECE4] shadow-[0_12px_32px_rgba(74,55,38,.10)]">
             <SpecialtyMedia src={assets.hero} alt="Paciente sorrindo durante seu cuidado odontológico" expected="hero-implantes.png" loading="eager" className="absolute inset-0" placeholderClassName="bg-[#F3ECE4] text-[#8C735B]" />
             </div>
             <figcaption className="mt-4 border-t border-[#D6C7B7] pt-4">
