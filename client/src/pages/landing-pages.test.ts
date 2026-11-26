@@ -78,6 +78,16 @@ test("Home retains direct specialty links, direct contact and the mobile photo t
   assert.ok(!html.includes("MINI BIO"));
 });
 
+test("Lentes and Implantes have mobile-only photo backgrounds and keep desktop image layouts", () => {
+  for (const slug of ["lentes", "implantes"]) {
+    const html = render(`/${slug}`);
+    assert.match(html, /class="[^"]*absolute inset-0 lg:hidden" data-mobile-hero-backdrop/);
+    assert.ok(html.includes("bg-[#F6F2EA]/[.82]"));
+  }
+  assert.ok(render("/lentes").includes('class="hidden items-center bg-[#f2eee7] p-6 sm:p-10 lg:flex"'));
+  assert.ok(render("/implantes").includes("lg:col-span-5 lg:block lg:max-w-[520px]"));
+});
+
 test("unknown routes have safe Home content instead of a broken page", () => {
   const html = render("/pagina-inexistente");
   assert.ok(html.includes("Reabilitação oral e próteses com"));

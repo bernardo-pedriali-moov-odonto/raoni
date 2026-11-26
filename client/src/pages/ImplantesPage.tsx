@@ -7,6 +7,7 @@ import { Navbar } from "@/components/sections/Navbar";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { TeamPortrait } from "@/components/TeamPortrait";
 import { SpecialtyMedia } from "@/components/specialty/SpecialtyMedia";
+import { MobileHeroBackdrop } from "@/components/specialty/MobileHeroBackdrop";
 import { BeforeAfterSlider } from "@/components/specialty/BeforeAfterSlider";
 import { siteConfig, whatsappLink } from "@/config/siteConfig";
 import { getImplantSolutionMessage } from "@/lib/specialtyInteractions";
@@ -26,9 +27,10 @@ export default function ImplantesPage() {
   return (
     <main className="specialty-page min-h-[100dvh] bg-[#FAF8F5] text-[#2E241C]">
       <Navbar whatsappMessage={message} />
-      <section data-nav-theme="light" className="relative overflow-hidden bg-[#E8DDD1] text-[#2E241C]">
+      <section data-nav-theme="light" className="relative overflow-hidden bg-[#F6F2EA] text-[#2E241C] lg:bg-[#E8DDD1]">
+        <MobileHeroBackdrop src={assets.hero} alt="Detalhe de um sorriso" expected="hero-implantes.png" />
         <div className="pointer-events-none absolute -right-28 -top-40 h-[620px] w-[620px] rounded-full bg-[radial-gradient(circle,rgba(140,115,91,.12),rgba(232,221,209,0)_68%)]" />
-        <div className="mx-auto grid max-w-[1440px] gap-9 px-5 pb-14 pt-28 sm:px-10 lg:grid-cols-12 lg:items-center lg:gap-12 lg:px-16 lg:py-20">
+        <div className="relative z-10 mx-auto grid max-w-[1440px] gap-9 px-5 pb-14 pt-28 sm:px-10 lg:grid-cols-12 lg:items-center lg:gap-12 lg:px-16 lg:py-20">
           <div className="relative z-10 lg:col-span-7">
             <p className="specialty-label text-[#8C735B]">IMPLANTES · REABILITAÇÃO ORAL · ALPHAVILLE</p>
             <h1 className="mt-7 max-w-[690px] text-[clamp(3.1rem,5.8vw,5.5rem)] font-normal leading-[.94] tracking-[-.045em] text-[#2E241C]">Implantes e próteses com <em className="font-light text-[#8C735B]">segurança para mastigar</em> e aparência natural.</h1>
@@ -39,16 +41,16 @@ export default function ImplantesPage() {
             </div>
             <p className="mt-4 max-w-xl text-[10px] leading-relaxed text-[#6E5D4E]">Atendimento exclusivamente particular. Não atendemos SUS, convênios ou planos de saúde.</p>
           </div>
-          <figure className="mx-auto w-full max-w-[420px] lg:col-span-5 lg:max-w-[520px]">
-            <div className="relative aspect-[6/5] max-h-[440px] [mask-image:linear-gradient(to_right,black_80%,transparent_100%)]">
-            <SpecialtyMedia src={assets.hero} alt="Detalhe de um sorriso" expected="hero-implantes.png" loading="eager" className="absolute inset-0 [&_img]:!object-contain [mask-image:linear-gradient(to_bottom,black_75%,transparent_100%)]" placeholderClassName="text-[#8C735B]" />
+          <figure className="mx-auto hidden w-full max-w-[420px] lg:col-span-5 lg:block lg:max-w-[520px]">
+            <div className="relative aspect-[6/5] max-h-[440px] [mask-image:linear-gradient(to_right,transparent_0%,black_12%,black_80%,transparent_100%)]">
+            <SpecialtyMedia src={assets.hero} alt="Detalhe de um sorriso" expected="hero-implantes.png" loading="eager" className="absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent_0%,black_20%,black_70%,transparent_100%)]" placeholderClassName="text-[#8C735B]" />
             </div>
             <figcaption className="mt-4 border-t border-[#D6C7B7] pt-4">
               <p className="specialty-label text-[#8C735B]">PLANEJAMENTO INTEGRADO</p><p className="mt-2 specialty-serif text-2xl leading-[1.05] text-[#2E241C]">Planejamento Cirúrgico + Laboratório Custom Smile</p><p className="mt-2 text-[10px] leading-relaxed text-[#5C4E42]">Decisões clínicas e protéticas conversadas por etapas.</p>
             </figcaption>
           </figure>
         </div>
-        <div className="border-t border-[#D6C7B7]"><div className="mx-auto grid max-w-[1440px] sm:grid-cols-4">{page.pillars.map((pillar, i) => <div key={pillar} className="flex min-h-[76px] items-center gap-3 border-b border-[#D6C7B7] px-5 sm:min-h-[92px] sm:border-b-0 sm:border-r sm:px-7 lg:px-12"><span className="specialty-serif text-xl text-[#8C735B]">0{i + 1}</span><p className="text-[10px] leading-relaxed text-[#5C4E42]">{pillar}</p></div>)}</div></div>
+        <div className="relative z-10 border-t border-[#D6C7B7]"><div className="mx-auto grid max-w-[1440px] sm:grid-cols-4">{page.pillars.map((pillar, i) => <div key={pillar} className="flex min-h-[76px] items-center gap-3 border-b border-[#D6C7B7] px-5 sm:min-h-[92px] sm:border-b-0 sm:border-r sm:px-7 lg:px-12"><span className="specialty-serif text-xl text-[#8C735B]">0{i + 1}</span><p className="text-[10px] leading-relaxed text-[#5C4E42]">{pillar}</p></div>)}</div></div>
       </section>
 
       <section id="solucoes" className="scroll-mt-16 bg-[#F8F7F5] py-20 sm:py-28">

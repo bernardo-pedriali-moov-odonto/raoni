@@ -7,6 +7,7 @@ import { Navbar } from "@/components/sections/Navbar";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { TeamPortrait } from "@/components/TeamPortrait";
 import { SpecialtyMedia } from "@/components/specialty/SpecialtyMedia";
+import { MobileHeroBackdrop } from "@/components/specialty/MobileHeroBackdrop";
 import { BeforeAfterSlider } from "@/components/specialty/BeforeAfterSlider";
 import { siteConfig, whatsappLink } from "@/config/siteConfig";
 import { useSpecialtyPage } from "@/hooks/useSpecialtyPage";
@@ -26,8 +27,9 @@ export default function LentesPage() {
   return (
     <main className="specialty-page min-h-[100dvh] bg-[#FDFCFA] text-[#302d28]">
       <Navbar whatsappMessage={message} />
-      <section data-nav-theme="light" className="relative overflow-hidden border-b border-[#E8DFD3] bg-[#FDFCFA]">
-        <div className="mx-auto grid min-h-[650px] max-w-[1440px] lg:grid-cols-2">
+      <section data-nav-theme="light" className="relative overflow-hidden border-b border-[#E8DFD3] bg-[#F6F2EA] lg:bg-[#FDFCFA]">
+        <MobileHeroBackdrop src={assets.hero} alt="Curadoria estética e naturalidade do sorriso Raoni" expected="lentes-hero.jpg" />
+        <div className="relative z-10 mx-auto grid min-h-[650px] max-w-[1440px] lg:grid-cols-2">
           <div className="flex flex-col justify-center px-6 pb-14 pt-32 sm:px-10 lg:px-[8vw] lg:py-24">
             <p className="specialty-label text-[#9a7845]">ALPHAVILLE · ESTÉTICA COM IDENTIDADE</p>
             <h1 className="mt-7 max-w-[680px] text-[clamp(3.5rem,7.4vw,7rem)] font-normal leading-[.88] tracking-[-.045em] text-[#292721]">
@@ -40,7 +42,7 @@ export default function LentesPage() {
             </div>
             <p className="mt-4 text-[10px] leading-relaxed text-[#817a70]">Atendimento exclusivamente particular. Não atendemos SUS, convênios ou planos de saúde.</p>
           </div>
-          <div className="flex items-center bg-[#f2eee7] p-6 sm:p-10">
+          <div className="hidden items-center bg-[#f2eee7] p-6 sm:p-10 lg:flex">
             <figure className="w-full">
             <SpecialtyMedia src={assets.hero} alt="Curadoria estética e naturalidade do sorriso Raoni" expected="lentes-hero.jpg" loading="eager" className="aspect-[4/5] border border-[#d8ccbb]" placeholderClassName="bg-[#f2eee7] text-[#9b835f]" />
             <figcaption className="mt-4 flex items-end justify-between gap-4 border-t border-[#d8ccbb] pt-4 text-[9px] uppercase tracking-[.14em] text-[#82745f]">
@@ -49,7 +51,7 @@ export default function LentesPage() {
             </figure>
           </div>
         </div>
-        <div className="grid border-t border-[#E8DFD3] sm:grid-cols-4">
+        <div className="relative z-10 grid border-t border-[#E8DFD3] sm:grid-cols-4">
           {page.pillars.map((text, index) => <div key={text} className="flex min-h-[74px] items-center gap-4 border-b border-[#E8DFD3] px-6 sm:min-h-[94px] sm:border-b-0 sm:px-7 lg:px-10"><span className="specialty-serif text-lg italic text-[#b8965a]">0{index + 1}</span><p className="text-[10px] leading-relaxed text-[#5f5a52]">{text}</p></div>)}
         </div>
       </section>

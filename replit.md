@@ -29,6 +29,8 @@ Clinic and team photographs supplied by the user are under `client/public/images
 
 ## Page
 
+On mobile/tablet below `lg`, Lentes and Implantes use a soft full-hero photo background with the same opacity protection and bottom fade as Clínico Geral. Their framed/side-by-side image layouts remain desktop-only and must not change when adjusting mobile.
+
 The existing section components cover navigation, hero, patient concerns, Custom Smile and four planning stages, icon-only treatment cards, five-photo bento clinic gallery/lightbox, configurable team, FAQ, direct contact/facade/map and footer/privacy dialog. The gallery uses a fixed-height desktop 3×2 grid with one portrait spanning two rows; all labels are inside the frames. Its fifth photo is configurable in siteConfig.
 
 The three specialty pages share peripheral clinic gallery, direct-contact/facade/map, navigation, footer and portrait fallback, but not the complete page layout. Lentes is ivory/editorial; Implantes, Clínico Geral and Home's highlights use warm pastel brown/taupe (#E8DDD1, #8C735B), without graphite or sage panels. The shared footer is light warm taupe (#E5D9CC). Implantes retains its solution explorer; Clínico Geral has selected-reason WhatsApp triage and a six-step scroll-progress journey. Scroll MUST only change the journey's color highlights and spring-smoothed progress line, never expand/collapse cards; descriptions change only on manual clicks to prevent layout shifts. Home's typography remains unchanged; specialties use Plus Jakarta Sans and Cormorant Garamond.
