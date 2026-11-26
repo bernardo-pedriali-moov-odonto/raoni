@@ -24,7 +24,7 @@ export const siteConfig = {
   showCases: false,
   // Independent specialty switches. Home's showCases does not override these.
   // Image pairs must be supplied and authorized before any patient results are shown.
-  showLentesCases: true,
+  showLentesCases: false,
   showImplantesCases: true,
   specialtyAssets: {
     lentes: {

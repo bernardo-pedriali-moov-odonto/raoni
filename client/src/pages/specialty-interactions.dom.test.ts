@@ -91,8 +91,8 @@ test("failed new photographs get explicit themed fallbacks without replacing the
 });
 
 test("case comparison stays unavailable on missing images and works once both images load", () => {
-  const { container } = render(createElement(Router, { ssrPath: "/lentes" }, createElement(LentesPage)));
-  const pair = siteConfig.specialtyAssets.lentes.cases[0];
+  const { container } = render(createElement(Router, { ssrPath: "/implantes" }, createElement(ImplantesPage)));
+  const pair = siteConfig.specialtyAssets.implantes.cases[0];
   const before = container.querySelector(`img[src="${pair.before}"]`);
   const afterImage = container.querySelector(`img[src="${pair.after}"]`);
   assert.ok(before);
@@ -106,8 +106,17 @@ test("case comparison stays unavailable on missing images and works once both im
   fireEvent.change(slider, { target: { value: "72" } });
   assert.equal((slider as HTMLInputElement).value, "72");
   assert.ok(container.querySelector(".specialty-case-after")?.getAttribute("style")?.includes("72%"));
-  assert.ok(screen.getByRole("slider", { name: /Caso 02/i }).hasAttribute("disabled"));
-  assert.ok(container.querySelector(`img[src="${siteConfig.specialtyAssets.lentes.cases[1].before}"]`));
+  assert.ok(screen.getByRole("slider", { name: /REABILITAÇÃO COMPLETA/i }).hasAttribute("disabled"));
+  assert.ok(container.querySelector(`img[src="${siteConfig.specialtyAssets.implantes.cases[1].before}"]`));
+});
+
+test("Lentes does not render before/after comparisons", () => {
+  const { container } = render(createElement(Router, { ssrPath: "/lentes" }, createElement(LentesPage)));
+  assert.equal(screen.queryByRole("slider"), null);
+  for (const pair of siteConfig.specialtyAssets.lentes.cases) {
+    assert.equal(container.querySelector(`img[src="${pair.before}"]`), null);
+    assert.equal(container.querySelector(`img[src="${pair.after}"]`), null);
+  }
 });
 
 test("the six-step journey expands and collapses the selected step", () => {

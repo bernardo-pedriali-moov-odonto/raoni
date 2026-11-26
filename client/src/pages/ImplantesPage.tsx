@@ -40,8 +40,8 @@ export default function ImplantesPage() {
             <p className="mt-4 max-w-xl text-[10px] leading-relaxed text-[#6E5D4E]">Atendimento exclusivamente particular. Não atendemos SUS, convênios ou planos de saúde.</p>
           </div>
           <figure className="mx-auto w-full max-w-[420px] lg:col-span-5 lg:max-w-[520px]">
-            <div className="relative aspect-[6/5] max-h-[440px] overflow-hidden rounded-2xl border border-[#D6C7B7] bg-[#F3ECE4] shadow-[0_12px_32px_rgba(74,55,38,.10)]">
-            <SpecialtyMedia src={assets.hero} alt="Detalhe de um sorriso" expected="hero-implantes.png" loading="eager" className="absolute inset-0" placeholderClassName="bg-[#F3ECE4] text-[#8C735B]" />
+            <div className="relative aspect-[6/5] max-h-[440px] [mask-image:linear-gradient(to_right,black_80%,transparent_100%)]">
+            <SpecialtyMedia src={assets.hero} alt="Detalhe de um sorriso" expected="hero-implantes.png" loading="eager" className="absolute inset-0 [&_img]:!object-contain [mask-image:linear-gradient(to_bottom,black_75%,transparent_100%)]" placeholderClassName="text-[#8C735B]" />
             </div>
             <figcaption className="mt-4 border-t border-[#D6C7B7] pt-4">
               <p className="specialty-label text-[#8C735B]">PLANEJAMENTO INTEGRADO</p><p className="mt-2 specialty-serif text-2xl leading-[1.05] text-[#2E241C]">Planejamento Cirúrgico + Laboratório Custom Smile</p><p className="mt-2 text-[10px] leading-relaxed text-[#5C4E42]">Decisões clínicas e protéticas conversadas por etapas.</p>

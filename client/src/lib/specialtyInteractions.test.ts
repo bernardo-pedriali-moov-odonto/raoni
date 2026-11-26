@@ -40,7 +40,7 @@ test("each implant tab has its own complete content and personalized WhatsApp li
 });
 
 test("independent specialty case areas have two lenses pairs and three implant pairs", () => {
-  assert.equal(siteConfig.showLentesCases, true);
+  assert.equal(siteConfig.showLentesCases, false);
   assert.equal(siteConfig.showImplantesCases, true);
   assert.equal(siteConfig.showCases, false);
   assert.equal(siteConfig.specialtyAssets.lentes.cases.length, 2);
