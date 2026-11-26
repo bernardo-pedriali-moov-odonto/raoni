@@ -28,10 +28,10 @@ export default function ImplantesPage() {
       <Navbar whatsappMessage={message} />
       <section data-nav-theme="light" className="relative overflow-hidden bg-[#E8DDD1] text-[#2E241C]">
         <div className="pointer-events-none absolute -right-28 -top-40 h-[620px] w-[620px] rounded-full bg-[radial-gradient(circle,rgba(140,115,91,.12),rgba(232,221,209,0)_68%)]" />
-        <div className="mx-auto grid min-h-[690px] max-w-[1440px] gap-9 px-5 pb-16 pt-32 sm:px-10 lg:grid-cols-[1.02fr_.98fr] lg:items-center lg:gap-16 lg:px-16 lg:pb-20">
-          <div className="relative z-10">
+        <div className="mx-auto grid max-w-[1440px] gap-9 px-5 pb-14 pt-28 sm:px-10 lg:grid-cols-12 lg:items-center lg:gap-12 lg:px-16 lg:py-20">
+          <div className="relative z-10 lg:col-span-7">
             <p className="specialty-label text-[#8C735B]">IMPLANTES · REABILITAÇÃO ORAL · ALPHAVILLE</p>
-            <h1 className="mt-7 max-w-[690px] text-[clamp(3.4rem,7vw,6.7rem)] font-normal leading-[.86] tracking-[-.045em] text-[#2E241C]">Implantes e próteses com <em className="font-light text-[#8C735B]">segurança para mastigar</em> e aparência natural.</h1>
+            <h1 className="mt-7 max-w-[690px] text-[clamp(3.1rem,5.8vw,5.5rem)] font-normal leading-[.94] tracking-[-.045em] text-[#2E241C]">Implantes e próteses com <em className="font-light text-[#8C735B]">segurança para mastigar</em> e aparência natural.</h1>
             <p className="mt-7 max-w-[530px] text-sm leading-[1.9] text-[#5C4E42]">{page.subheadline}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a href={whatsappLink(message)} target="_blank" rel="noreferrer" className="specialty-link inline-flex min-h-14 items-center gap-3 bg-[#8C735B] px-6 text-[9px] font-semibold uppercase tracking-[.15em] text-[#FAF8F5] hover:bg-[#755E49]">Conversar sobre meu caso <ArrowRight size={15} /></a>
@@ -39,12 +39,14 @@ export default function ImplantesPage() {
             </div>
             <p className="mt-4 max-w-xl text-[10px] leading-relaxed text-[#6E5D4E]">Atendimento exclusivamente particular. Não atendemos SUS, convênios ou planos de saúde.</p>
           </div>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-[#D6C7B7] bg-[#F3ECE4] shadow-lg lg:aspect-[4/5]">
+          <figure className="mx-auto w-full max-w-[360px] lg:col-span-5 lg:max-w-[400px]">
+            <div className="relative aspect-[4/3] max-h-[360px] overflow-hidden rounded-2xl border border-[#D6C7B7] bg-[#F3ECE4] shadow-[0_12px_32px_rgba(74,55,38,.10)]">
             <SpecialtyMedia src={assets.hero} alt="Paciente sorrindo durante seu cuidado odontológico" expected="hero-implantes.png" loading="eager" className="absolute inset-0" placeholderClassName="bg-[#F3ECE4] text-[#8C735B]" />
-            <div className="absolute bottom-5 left-5 right-5 border border-[#D6C7B7]/80 bg-[#FAF8F5]/90 p-5 backdrop-blur-md sm:bottom-7 sm:left-7 sm:right-auto sm:max-w-[340px]">
-              <p className="specialty-label text-[#8C735B]">PLANEJAMENTO INTEGRADO</p><p className="mt-2 specialty-serif text-3xl leading-[1.02] text-[#2E241C]">Planejamento Cirúrgico + Laboratório Custom Smile</p><p className="mt-3 text-[10px] leading-relaxed text-[#5C4E42]">Decisões clínicas e protéticas conversadas por etapas.</p>
             </div>
-          </div>
+            <figcaption className="mt-4 border-t border-[#D6C7B7] pt-4">
+              <p className="specialty-label text-[#8C735B]">PLANEJAMENTO INTEGRADO</p><p className="mt-2 specialty-serif text-2xl leading-[1.05] text-[#2E241C]">Planejamento Cirúrgico + Laboratório Custom Smile</p><p className="mt-2 text-[10px] leading-relaxed text-[#5C4E42]">Decisões clínicas e protéticas conversadas por etapas.</p>
+            </figcaption>
+          </figure>
         </div>
         <div className="border-t border-[#D6C7B7]"><div className="mx-auto grid max-w-[1440px] sm:grid-cols-4">{page.pillars.map((pillar, i) => <div key={pillar} className="flex min-h-[76px] items-center gap-3 border-b border-[#D6C7B7] px-5 sm:min-h-[92px] sm:border-b-0 sm:border-r sm:px-7 lg:px-12"><span className="specialty-serif text-xl text-[#8C735B]">0{i + 1}</span><p className="text-[10px] leading-relaxed text-[#5C4E42]">{pillar}</p></div>)}</div></div>
       </section>

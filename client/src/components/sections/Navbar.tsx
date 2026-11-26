@@ -62,7 +62,7 @@ export function Navbar({ whatsappMessage }: { whatsappMessage?: string } = {}) {
         </div>
         <div className="hidden items-center gap-5 lg:flex">
           <a aria-label="WhatsApp da clínica" href={whatsappLink(whatsappMessage)} target="_blank" rel="noreferrer" className="text-[#8a6d4b] transition hover:text-[#1e1d1b]"><MessageCircle size={17} strokeWidth={1.5} /></a>
-          <a href="#agendar" onClick={schedule} className="inline-flex min-h-11 items-center whitespace-nowrap bg-[#18181a] px-5 text-[9px] font-semibold uppercase tracking-[.14em] text-white transition-colors hover:bg-[#9e7d44]">Agendar Avaliação</a>
+          <a href="#agendar" onClick={schedule} className="inline-flex min-h-11 items-center whitespace-nowrap bg-[#8C735B] px-5 text-[9px] font-semibold uppercase tracking-[.14em] text-[#FAF8F5] transition-colors hover:bg-[#755E49]">Agendar Avaliação</a>
         </div>
         <button id="mobile-navigation-toggle" type="button" aria-label={open ? "Fechar menu" : "Abrir menu"} aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen((value) => !value)} className="flex h-11 w-11 shrink-0 items-center justify-center border border-[#e2d9ce] text-[#1e1d1b] lg:hidden">
           {open ? <X size={19} /> : <Menu size={19} />}
@@ -78,7 +78,7 @@ export function Navbar({ whatsappMessage }: { whatsappMessage?: string } = {}) {
           ))}
         </nav>
         <div className="mt-5 flex gap-3">
-          <a href="#agendar" onClick={schedule} className="flex min-h-12 flex-1 items-center justify-center bg-[#18181a] text-[9px] font-semibold uppercase tracking-[.14em] text-white">Agendar Avaliação</a>
+          <a href="#agendar" onClick={schedule} className="flex min-h-12 flex-1 items-center justify-center bg-[#8C735B] text-[9px] font-semibold uppercase tracking-[.14em] text-[#FAF8F5] transition-colors hover:bg-[#755E49]">Agendar Avaliação</a>
           <a aria-label="Abrir conversa no WhatsApp" href={whatsappLink(whatsappMessage)} target="_blank" rel="noreferrer" className="flex h-12 w-12 items-center justify-center border border-[#d8cfc3] text-[#8a6d4b]"><MessageCircle size={18} /></a>
         </div>
       </div>

@@ -14,6 +14,7 @@ export const siteConfig = {
     mapsQuery: "Alameda Grajaú, 614 - Alphaville Industrial, Barueri - SP, 06454-050",
   },
   openingHours: "[INSERIR HORÁRIO DE ATENDIMENTO]",
+  clinicGalleryFifthPhoto: "/images/clinico-atendimento.jpg",
   technicalResponsible: {
     name: "Dr. Lucas Antonio Ianoni", // [CONFIRMAR SE É O RT DA CLÍNICA]
     cro: "CRO-SP 145814",

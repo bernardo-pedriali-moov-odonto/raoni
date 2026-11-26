@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, ChevronDown, CircleHelp, Heart } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import { Contact } from "@/components/sections/Contact";
 import { ClinicVideo } from "@/components/sections/ClinicVideo";
 import { Footer } from "@/components/sections/Footer";
@@ -18,29 +18,27 @@ export default function ClinicoGeralPage() {
   const reasons = siteConfig.generalTriageReasons;
   const [selectedReasons, setSelectedReasons] = useState<string[]>([]);
   const [activeStep, setActiveStep] = useState(0);
+  const [openStep, setOpenStep] = useState<number | null>(0);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const journeyRef = useRef<HTMLElement>(null);
-  const manualStepScroll = useRef<number | null>(null);
   const reduceMotion = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: journeyRef, offset: ["start 70%", "end 55%"] });
-  const progressScale = useTransform(scrollYProgress, [0, 1], [0, 1]);
+  const { scrollYProgress } = useScroll({ target: journeyRef, offset: ["start 70%", "end 70%"] });
+  const progressScale = useSpring(scrollYProgress, { stiffness: 120, damping: 24, restDelta: 0.001 });
   useEffect(() => {
     const section = journeyRef.current;
     if (!section || typeof IntersectionObserver === "undefined") return;
+    const visibleSteps = new Map<Element, number>();
     const observer = new IntersectionObserver((entries) => {
-      // Expansion changes card bounds; preserve manual choices until actual scroll.
-      if (manualStepScroll.current !== null) {
-        if (Math.abs(window.scrollY - manualStepScroll.current) < 8) return;
-        manualStepScroll.current = null;
+      for (const entry of entries) {
+        if (entry.isIntersecting) visibleSteps.set(entry.target, entry.intersectionRatio);
+        else visibleSteps.delete(entry.target);
       }
-      const centered = entries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      const centered = Array.from(visibleSteps).sort((a, b) => b[1] - a[1])[0]?.[0];
       if (centered) {
-        const index = Number((centered.target as HTMLElement).dataset.journeyIndex);
+        const index = Number((centered as HTMLElement).dataset.journeyIndex);
         if (Number.isFinite(index)) setActiveStep(index);
       }
-    }, { rootMargin: "-44% 0px -44% 0px", threshold: [0, 0.25, 0.5, 0.75, 1] });
+    }, { rootMargin: "-40% 0px -40% 0px", threshold: [0, 0.5, 1] });
     section.querySelectorAll<HTMLElement>("[data-journey-index]").forEach((step) => observer.observe(step));
     return () => observer.disconnect();
   }, []);
@@ -56,26 +54,28 @@ export default function ClinicoGeralPage() {
     "Orientações e retornos são combinados conforme suas necessidades e o cuidado realizado.",
   ];
   return (
-    <main className="specialty-page min-h-[100dvh] bg-[#FAF8F5] text-[#2E241C]">
+    <main className="specialty-page min-h-[100dvh] overflow-x-clip bg-[#FAF8F5] text-[#2E241C]">
       <Navbar whatsappMessage={message} />
-      <section data-nav-theme="light" className="relative overflow-hidden bg-[#E8DDD1] pb-14 pt-28 text-[#2E241C] sm:pb-20 sm:pt-32">
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-10 lg:px-14">
-          <div className="mb-8 max-w-[800px]">
+      <section data-nav-theme="light" className="relative overflow-hidden bg-[#F6F2EA] pb-16 pt-24 text-[#2E241C] lg:pb-24 lg:pt-28">
+        <div className="absolute inset-y-0 right-0 top-0 w-full lg:w-[68%]">
+          <SpecialtyMedia src={assets.hero} alt="Atendimento acolhedor com exame panorâmico na tela" expected="hero-clinica-geral.jpg" loading="eager" className="absolute inset-0" placeholderClassName="bg-[#F6F2EA] text-[#8C735B]" />
+          <div aria-hidden="true" className="absolute inset-0 bg-[#F6F2EA]/[.82] lg:bg-transparent lg:bg-[linear-gradient(90deg,#F6F2EA_0%,rgba(246,242,234,.92)_42%,rgba(246,242,234,.15)_100%)]" />
+          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#F6F2EA] via-transparent to-[#F6F2EA]/40" />
+        </div>
+        <div className="relative z-10 mx-auto max-w-[1440px] px-5 sm:px-10 lg:px-14">
+          <div className="relative z-10 max-w-2xl">
             <p className="specialty-label text-[#8C735B]">CLÍNICO GERAL · ALPHAVILLE</p>
             <h1 className="mt-5 text-[clamp(3.2rem,7vw,6.7rem)] font-normal leading-[.88] tracking-[-.04em] text-[#2E241C]">Todo o cuidado com a saúde do seu sorriso <em className="font-light text-[#8C735B]">em um só lugar.</em></h1>
             <p className="mt-6 max-w-[600px] text-sm leading-[1.95] text-[#5C4E42]">{page.subheadline}</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#D6C7B7] bg-[#FAF8F5]/90 px-4 py-3 text-[9px] font-medium uppercase tracking-[.1em] text-[#8C735B]"><CircleHelp size={15} /> Câmera intraoral</span>
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#D6C7B7] bg-[#FAF8F5]/90 px-4 py-3 text-[9px] font-medium uppercase tracking-[.1em] text-[#8C735B]"><Heart size={15} /> Sedação consciente quando indicada</span>
+            </div>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <a href={whatsappLink(message)} target="_blank" rel="noreferrer" className="specialty-link inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-[#8C735B] px-7 text-[9px] font-semibold uppercase tracking-[.15em] text-white hover:bg-[#755E49]">Conversar com a equipe <ArrowRight size={15} /></a>
               <a href="#triagem" className="specialty-link inline-flex min-h-14 items-center justify-center gap-3 rounded-full border border-[#BFAF9D] px-7 text-[9px] font-semibold uppercase tracking-[.15em] text-[#8C735B] hover:bg-[#F3ECE4]">Encontrar meu próximo passo <ChevronDown size={15} /></a>
             </div>
             <p className="mt-4 text-[10px] leading-relaxed text-[#6E5D4E]">Atendimento exclusivamente particular. Não atendemos SUS, convênios ou planos de saúde.</p>
-          </div>
-          <div className="relative">
-            <SpecialtyMedia src={assets.hero} alt="Atendimento acolhedor com exame panorâmico na tela" expected="hero-clinica-geral.jpg" loading="eager" className="aspect-[16/9] max-h-[600px] rounded-[28px] bg-[#F3ECE4] sm:aspect-[2.15/1] sm:rounded-[36px]" placeholderClassName="rounded-[28px] bg-[#F3ECE4] text-[#8C735B] sm:rounded-[36px]" />
-            <div className="absolute -bottom-5 left-4 right-4 flex flex-col gap-3 sm:bottom-7 sm:left-7 sm:right-auto sm:flex-row">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#D6C7B7] bg-white/95 px-4 py-3 text-[9px] font-medium uppercase tracking-[.1em] text-[#8C735B] shadow-sm"><CircleHelp size={15} /> Câmera intraoral</span>
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#D6C7B7] bg-white/95 px-4 py-3 text-[9px] font-medium uppercase tracking-[.1em] text-[#8C735B] shadow-sm"><Heart size={15} /> Sedação consciente quando indicada</span>
-            </div>
           </div>
           <ul className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {page.pillars.map(pillar => <li key={pillar} className="flex items-center gap-3 rounded-2xl bg-[#F3ECE4] px-4 py-4 text-[10px] leading-relaxed text-[#5C4E42]"><Check size={15} className="shrink-0 text-[#8C735B]" />{pillar}</li>)}
@@ -117,16 +117,14 @@ export default function ClinicoGeralPage() {
           <div className="self-start lg:sticky lg:top-28"><p className="specialty-label text-[#8C735B]">UMA JORNADA CLARA</p><h2 className="mt-5 text-5xl font-normal leading-[.9] text-[#2E241C] sm:text-7xl">Seis passos.<br /><em className="font-light text-[#8C735B]">No seu ritmo.</em></h2><p className="mt-5 text-sm leading-[1.9] text-[#6E5D4E]">Toque em cada etapa para saber o que pode acontecer. A sequência é adaptada ao diagnóstico e às suas necessidades.</p></div>
           <div className="relative">
             <div className="absolute bottom-8 left-[21px] top-8 w-px bg-[#D6C7B7]" aria-hidden="true" />
-            {!reduceMotion && <motion.div className="absolute bottom-8 left-[21px] top-8 w-px origin-top bg-[#8C735B]" style={{ scaleY: progressScale }} aria-hidden="true" />}
+            {!reduceMotion && <motion.div className="absolute bottom-8 left-[21px] top-8 w-px origin-top bg-[#8C735B] will-change-transform" style={{ scaleY: progressScale }} aria-hidden="true" />}
             <div className="space-y-3">
               {page.steps.slice(0, 6).map(([title, copy], index) => {
-                const open = activeStep === index;
+                const open = openStep === index;
+                const active = activeStep === index;
                 return <motion.article key={title} data-journey-index={index} className="relative pl-14" initial={reduceMotion ? false : { opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.25 }} transition={{ duration: reduceMotion ? 0 : 0.55, ease: [0.22, 1, 0.36, 1] }}>
-                  <button type="button" className="specialty-step flex w-full items-start gap-4 rounded-2xl border border-[#E3D9CD] bg-white px-5 py-5 text-left shadow-[0_7px_28px_rgba(46,36,28,.035)]" aria-current={open ? "step" : undefined} aria-expanded={open} onClick={() => {
-                    manualStepScroll.current = window.scrollY;
-                    setActiveStep(open ? -1 : index);
-                  }}>
-                    <span className="specialty-step-number absolute left-0 top-4 z-10 flex h-[43px] w-[43px] items-center justify-center rounded-full border border-[#8C735B] bg-[#FAF8F5] specialty-serif text-xl text-[#8C735B]">{String(index + 1).padStart(2, "0")}</span>
+                  <button type="button" className={`specialty-step flex w-full items-start gap-4 rounded-2xl border bg-white px-5 py-5 text-left shadow-[0_7px_28px_rgba(46,36,28,.035)] transition-colors duration-300 ${active ? "border-[#8C735B]" : "border-[#E3D9CD]"}`} aria-current={active ? "step" : undefined} aria-expanded={open} onClick={() => setOpenStep(open ? null : index)}>
+                    <span className="specialty-step-number absolute left-0 top-4 z-10 flex h-[43px] w-[43px] items-center justify-center rounded-full border border-[#8C735B] bg-[#FAF8F5] specialty-serif text-xl text-[#8C735B] transition-colors duration-300">{String(index + 1).padStart(2, "0")}</span>
                     <span className="flex-1"><span className="block text-2xl leading-none text-[#2E241C]">{title}</span>
                       <AnimatePresence initial={false}>
                         {open && <motion.span key="detail" className="mt-3 block max-w-xl text-xs leading-[1.85] text-[#6E5D4E]" initial={reduceMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }} transition={{ duration: reduceMotion ? 0 : 0.24 }}>{timelineDetails[index] || copy}</motion.span>}

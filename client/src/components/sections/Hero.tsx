@@ -25,10 +25,10 @@ export function Hero() {
             </p>
           </FadeIn>
           <FadeIn delay={0.24} className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <a href="#contact" className="inline-flex min-h-14 items-center justify-center gap-3 bg-[#18181a] px-7 text-[10px] font-semibold uppercase tracking-[.17em] text-[#f5f2ec] transition-colors hover:bg-[#b8965a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#b8965a]">
+            <a href="#contact" className="inline-flex min-h-14 items-center justify-center gap-3 bg-[#8C735B] px-7 text-[10px] font-semibold uppercase tracking-[.17em] text-[#FAF8F5] transition-colors hover:bg-[#755E49] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8C735B]">
               Agendar minha avaliação <ArrowUpRight size={15} />
             </a>
-            <a href="#custom-smile" className="inline-flex min-h-14 items-center justify-center gap-3 border border-[#d8cfc3] px-7 text-[10px] font-semibold uppercase tracking-[.14em] text-[#34312d] transition hover:border-[#b8965a] hover:text-[#8a6d4b]">
+            <a href="#custom-smile" className="inline-flex min-h-14 items-center justify-center gap-3 border border-[#D6C7B7] px-7 text-[10px] font-semibold uppercase tracking-[.14em] text-[#2E241C] transition hover:border-[#8C735B] hover:text-[#755E49]">
               Como funciona o planejamento <ArrowDown size={14} />
             </a>
           </FadeIn>

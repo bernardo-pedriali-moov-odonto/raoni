@@ -20,7 +20,7 @@ export function Experience() {
           {concerns.map(({ icon: Icon, title, copy }, i) => (
             <FadeIn key={title} delay={i * 0.07} className="h-full">
               <article className="group h-full min-h-[260px] border border-[#e2d9ce] bg-white p-7 transition-colors duration-300 hover:border-[#b8965a] md:p-8">
-                <span className="mb-12 flex h-11 w-11 items-center justify-center border border-[#e2d9ce] text-[#9e7d44] transition-colors group-hover:bg-[#18181a] group-hover:text-[#d4b87a]"><Icon size={19} strokeWidth={1.4} /></span>
+                <span className="mb-12 flex h-11 w-11 items-center justify-center border border-[#D6C7B7] text-[#8C735B] transition-colors group-hover:bg-[#8C735B] group-hover:text-[#FAF8F5]"><Icon size={19} strokeWidth={1.4} /></span>
                 <h3 className="mb-3 font-serif text-lg leading-snug text-[#1e1d1b]">{title}</h3>
                 <p className="text-xs leading-[1.85] text-[#6d665d]">{copy}</p>
                 <a href="#contact" className="mt-5 inline-flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[.16em] text-[#8a6d4b] opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100">Conversar <ArrowUpRight size={12} /></a>

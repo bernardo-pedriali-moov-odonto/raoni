@@ -15,7 +15,7 @@ const browser = new Window({
 for (const key of [
   "window", "document", "navigator", "HTMLElement", "HTMLInputElement", "Element", "Node",
   "Event", "MouseEvent", "KeyboardEvent", "MutationObserver", "IntersectionObserver", "ResizeObserver", "SVGElement",
-  "location", "history",
+  "location", "history", "NodeFilter", "HTMLButtonElement", "DocumentFragment", "CustomEvent",
 ] as const) {
   Object.defineProperty(globalThis, key, { configurable: true, value: key === "window" ? browser : browser[key] });
 }
@@ -38,6 +38,7 @@ const { default: ImplantesPage } = await import("./ImplantesPage");
 const { default: ClinicoGeralPage } = await import("./ClinicoGeralPage");
 const { siteConfig } = await import("../config/siteConfig");
 const { BeforeAfterSlider } = await import("../components/specialty/BeforeAfterSlider");
+const { ClinicVideo } = await import("../components/sections/ClinicVideo");
 
 afterEach(cleanup);
 after(async () => { await browser.happyDOM.close(); });
@@ -210,13 +211,13 @@ test("comparison supports mouse and touch dragging and keeps missing pairs safel
   }
 });
 
-test("journey activates the centered step without undoing a manual choice during expansion", () => {
+test("scroll highlights journey steps without opening or closing their descriptions", () => {
   const OriginalObserver = globalThis.IntersectionObserver;
   const callbacks: IntersectionObserverCallback[] = [];
   class ControlledObserver extends OriginalObserver {
     constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
       super(callback, options);
-      if (options?.rootMargin === "-44% 0px -44% 0px") callbacks.push(callback);
+      if (options?.rootMargin === "-40% 0px -40% 0px") callbacks.push(callback);
     }
   }
   Object.defineProperty(globalThis, "IntersectionObserver", { configurable: true, value: ControlledObserver });
@@ -228,11 +229,39 @@ test("journey activates the centered step without undoing a manual choice during
     assert.ok(callback);
     const centered = () => callback([{ isIntersecting: true, intersectionRatio: 0.7, target: steps[3] } as IntersectionObserverEntry], {} as IntersectionObserver);
     act(centered);
-    assert.equal(buttons[3].getAttribute("aria-expanded"), "true");
+    assert.equal(buttons[3].getAttribute("aria-current"), "step");
+    assert.equal(buttons[3].getAttribute("aria-expanded"), "false");
+    assert.equal(buttons[0].getAttribute("aria-expanded"), "true");
     fireEvent.click(buttons[3]);
     act(centered);
+    assert.equal(buttons[3].getAttribute("aria-expanded"), "true");
+    act(() => callback([
+      { isIntersecting: false, intersectionRatio: 0, target: steps[3] } as IntersectionObserverEntry,
+      { isIntersecting: true, intersectionRatio: 1, target: steps[5] } as IntersectionObserverEntry,
+    ], {} as IntersectionObserver));
+    assert.equal(buttons[5].getAttribute("aria-current"), "step");
+    assert.equal(buttons[5].getAttribute("aria-expanded"), "false");
+    assert.equal(buttons[3].getAttribute("aria-expanded"), "true");
+    fireEvent.click(buttons[3]);
     assert.equal(buttons[3].getAttribute("aria-expanded"), "false");
   } finally {
     Object.defineProperty(globalThis, "IntersectionObserver", { configurable: true, value: OriginalObserver });
   }
+});
+
+test("bento gallery includes five photos and the lightbox navigates and closes", () => {
+  const { container } = render(createElement(ClinicVideo));
+  const thumbnails = within(container).getAllByRole("button", { name: /Ampliar foto:/ });
+  assert.equal(thumbnails.length, 5);
+  assert.ok(thumbnails[0].querySelector('img[src="/images/clinica-recepcao.jpg"]'));
+  assert.ok(thumbnails[4].querySelector(`img[src="${siteConfig.clinicGalleryFifthPhoto}"]`));
+  fireEvent.click(thumbnails[0]);
+  const dialog = screen.getByRole("dialog");
+  assert.ok(dialog.querySelector('img[src="/images/clinica-recepcao.jpg"]'));
+  fireEvent.click(within(dialog).getByRole("button", { name: "Foto anterior" }));
+  assert.ok(dialog.querySelector(`img[src="${siteConfig.clinicGalleryFifthPhoto}"]`));
+  fireEvent.click(within(dialog).getByRole("button", { name: "Próxima foto" }));
+  assert.ok(dialog.querySelector('img[src="/images/clinica-recepcao.jpg"]'));
+  fireEvent.click(within(dialog).getByRole("button", { name: "Fechar galeria" }));
+  assert.equal(screen.queryByRole("dialog"), null);
 });
