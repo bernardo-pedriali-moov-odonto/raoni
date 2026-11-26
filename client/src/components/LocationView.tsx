@@ -1,6 +1,5 @@
 import { useId, useState } from "react";
 import { Navigation } from "lucide-react";
-import { SpecialtyMedia } from "@/components/specialty/SpecialtyMedia";
 import { siteConfig } from "@/config/siteConfig";
 import { navigateTabs } from "@/lib/tabNavigation";
 
@@ -18,7 +17,7 @@ export function LocationView() {
         ))}
       </div>
       <div role="tabpanel" id={`${id}-panel-0`} aria-labelledby={`${id}-tab-0`} hidden={selected !== 0} className="flex-1">
-        <SpecialtyMedia src="/images/clinica-streetview.jpg" alt="Fachada do edifício da Raoni Odontologia Estética em Alphaville" expected="clinica-streetview.jpg" className="aspect-[4/3] w-full bg-[#E8DDD1]" placeholderClassName="bg-[#F3ECE4] text-[#8C735B]" />
+        {selected === 0 && <iframe title="Street View 360° da Alameda Grajaú, 614, em Alphaville" src={siteConfig.address.streetViewEmbedUrl} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allow="accelerometer; gyroscope" allowFullScreen className="aspect-[4/3] w-full border-0 bg-[#E8DDD1]" />}
         <p className="px-5 py-4 text-center text-[10px] leading-relaxed text-[#5C4E42]">Em frente ao Shopping Iguatemi Alphaville</p>
       </div>
       <div role="tabpanel" id={`${id}-panel-1`} aria-labelledby={`${id}-tab-1`} hidden={selected !== 1} className="min-h-[300px] flex-1">

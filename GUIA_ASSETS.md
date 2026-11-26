@@ -46,7 +46,7 @@ Enquanto uma imagem não carregar, o espaço mantém sua proporção e exibe um 
 
 **Fotos recebidas e aplicadas:** `lentes-hero.jpg`, `lentes-detalhe-ceramica.jpg`, `hero-implantes.png`, `implantes-laboratorio.jpg`, `hero-clinica-geral.jpg`, `clinico-atendimento.jpg` e `clinica-streetview.jpg`. O retrato de Implantes mantém o PNG original com transparência sobre o fundo taupe; a foto anterior `implantes-hero.jpg` permanece arquivada, sem uso no hero.
 
-**Ainda pendentes:** somente os pares de antes/depois listados abaixo. As fotos recebidas são usadas nos espaços de apresentação, planejamento, atendimento e localização; não representam casos de antes/depois. O bloco de localização em todas as páginas alterna entre a fachada e o mapa, mantendo o link externo de rotas.
+**Ainda pendentes:** somente os pares de antes/depois listados abaixo. As fotos recebidas são usadas nos espaços de apresentação, planejamento e atendimento; não representam casos de antes/depois. A seção de localização compartilhada alterna entre o Street View interativo da Alameda Grajaú e o mapa interativo, com link externo para rotas. O iframe Street View está em `siteConfig.address.streetViewEmbedUrl`, usa a incorporação oficial do Google Maps e não exige chave de API.
 
 Os heros de especialidades têm versões WebP leves (`hero-clinica-geral.webp`, `hero-implantes.webp`, `lentes-hero.webp`), selecionadas pelo navegador via `<picture>`, com os arquivos originais como alternativa. Ao trocar qualquer uma dessas três fotos, atualizar também sua versão WebP para que a imagem nova apareça em todos os navegadores.
 

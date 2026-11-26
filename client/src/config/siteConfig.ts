@@ -12,6 +12,7 @@ export const siteConfig = {
     reference: "Em frente ao Shopping Iguatemi Alphaville",
     full: "Alameda Grajaú, 614, Sala 411 — Alphaville Industrial, Barueri - SP, 06454-050",
     mapsQuery: "Alameda Grajaú, 614 - Alphaville Industrial, Barueri - SP, 06454-050",
+    streetViewEmbedUrl: "https://www.google.com/maps/embed?origin=mfe&pb=!6m7!1m6!2m2!1d-23.4931388!2d-46.8472607!3f54.433865!4f28.37758!5f1",
   },
   openingHours: "[INSERIR HORÁRIO DE ATENDIMENTO]",
   clinicGalleryFifthPhoto: "/images/clinico-atendimento.jpg",

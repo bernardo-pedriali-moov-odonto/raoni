@@ -47,7 +47,8 @@ for (const slug of ["clinico-geral", "lentes", "implantes"] as const) {
     assert.ok(html.includes(`data-page-origin="${slug}"`));
     assert.ok(!/<form\b|<input\b[^>]*name="pageOrigin"|<select\b/.test(html));
     assert.ok(html.split(notice).length >= 3, "Notice must appear below hero CTAs and direct contact");
-    assert.ok(html.includes("/images/clinica-streetview.jpg"));
+    assert.ok(html.includes(siteConfig.address.streetViewEmbedUrl.replaceAll("&", "&amp;")));
+    assert.ok(html.includes('title="Street View 360° da Alameda Grajaú, 614, em Alphaville"'));
     assert.ok(html.includes("Fachada (Street View)"));
     assert.ok(html.includes("Mapa Interativo"));
     assert.ok(html.includes(siteConfig.instagramUrl));
@@ -73,7 +74,7 @@ test("Home retains direct specialty links, direct contact and the mobile photo t
   assert.ok(html.includes('data-page-origin="home"'));
   assert.ok(!html.includes("<form"));
   assert.ok(html.includes("Conversar pelo WhatsApp"));
-  assert.ok(html.includes("/images/clinica-streetview.jpg"));
+  assert.ok(html.includes(siteConfig.address.streetViewEmbedUrl.replaceAll("&", "&amp;")));
   assert.ok(html.includes("opacity-25 md:hidden"));
   assert.ok(!html.includes("MINI BIO"));
 });

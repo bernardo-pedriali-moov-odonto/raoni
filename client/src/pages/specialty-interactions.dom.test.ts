@@ -179,13 +179,16 @@ test("direct contact keeps contextual WhatsApp and switches facade/map with keyb
   const facade = within(contact).getByRole("tab", { name: "Fachada (Street View)" });
   const map = within(contact).getByRole("tab", { name: "Mapa Interativo" });
   assert.equal(facade.getAttribute("aria-selected"), "true");
+  const streetView = within(contact).getByTitle("Street View 360° da Alameda Grajaú, 614, em Alphaville");
+  assert.equal(streetView.getAttribute("src"), siteConfig.address.streetViewEmbedUrl);
+  assert.equal(streetView.getAttribute("loading"), "lazy");
+  assert.equal(contact.querySelector('img[src="/images/clinica-streetview.jpg"]'), null);
   fireEvent.keyDown(facade, { key: "ArrowRight" });
   assert.equal(map.getAttribute("aria-selected"), "true");
   assert.ok(within(contact).getByTitle("Mapa da Raoni Odontologia Estética em Alphaville"));
   fireEvent.click(facade);
   assert.equal(facade.getAttribute("aria-selected"), "true");
-  fireEvent.error(contact.querySelector('img[src="/images/clinica-streetview.jpg"]')!);
-  assert.ok(contact.textContent?.includes("Aguardando: clinica-streetview.jpg"));
+  assert.ok(within(contact).getByTitle("Street View 360° da Alameda Grajaú, 614, em Alphaville"));
   assert.ok(within(contact).getByRole("link", { name: /Abrir rotas no Google Maps/i }));
 });
 
