@@ -44,6 +44,10 @@ Salvar os arquivos em **`client/public/images/`**, com os nomes abaixo em minús
 
 Enquanto uma imagem não carregar, o espaço mantém sua proporção e exibe um placeholder nas cores da página, ícone de câmera e o badge `Aguardando: nome-do-arquivo.jpg`. O badge aparece apenas após falha de carregamento; uma foto válida o substitui automaticamente no próximo acesso.
 
+**Fotos recebidas e aplicadas:** `lentes-hero.jpg`, `lentes-detalhe-ceramica.jpg`, `implantes-hero.jpg`, `implantes-laboratorio.jpg` e `clinico-atendimento.jpg`.
+
+**Ainda pendentes:** `clinico-hero.jpg` e os pares de antes/depois listados abaixo. As cinco fotos recebidas são usadas somente nos espaços correspondentes de apresentação, planejamento e atendimento; não são apresentadas como casos de antes/depois.
+
 ### Lentes — marfim e dourado, composição editorial
 
 | Arquivo esperado | Uso | Proporção recomendada |
