@@ -65,7 +65,7 @@ Retrato da Dra. Thais já disponível: `equipe-01.jpg`.
 
 | Arquivo esperado | Uso | Proporção recomendada |
 | --- | --- | --- |
-| `hero-implantes.png` | Retrato da senhora sorrindo, hero | 4:5, com recorte central |
+| `hero-implantes.png` | Nova foto enviada com detalhe de um sorriso, hero | Moldura 6:5, com recorte central |
 | `implantes-laboratorio.jpg` | Planejamento e laboratório Custom Smile | 4:3 |
 | `implantes-caso-01-antes.jpg` | Protocolo total, antes | 4:5 |
 | `implantes-caso-01-depois.jpg` | Protocolo total, depois | 4:5, idêntica à foto anterior |
