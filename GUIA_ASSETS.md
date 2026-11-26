@@ -80,7 +80,7 @@ Retrato do Dr. Lucas já disponível: `equipe-02.jpg`.
 
 | Arquivo esperado | Uso | Proporção recomendada |
 | --- | --- | --- |
-| `hero-clinica-geral.jpg` | Atendimento com exame panorâmico na tela | Panorâmica 2,15:1; recorte 16:9 no celular |
+| `hero-clinica-geral.jpg` | Nova foto enviada de atendimento odontológico, otimizada a partir do PNG | Fundo à direita com recorte `object-cover`, degradês e proteção de opacidade no celular |
 | `clinico-atendimento.jpg` | Consulta explicativa, câmera intraoral e conforto | 5:4; área central segura para recorte 4:5 no celular |
 
 A foto enviada da Dra. Verônica **já está disponível** em `equipe-03.jpg`. Não substituí-la por uma imagem genérica ou por um placeholder.

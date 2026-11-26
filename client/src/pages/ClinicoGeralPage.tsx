@@ -77,7 +77,7 @@ export default function ClinicoGeralPage() {
       <Navbar whatsappMessage={message} />
       <section data-nav-theme="light" className="relative overflow-hidden bg-[#F6F2EA] pb-16 pt-24 text-[#2E241C] lg:pb-24 lg:pt-28">
         <div className="absolute inset-y-0 right-0 top-0 w-full lg:w-[68%]">
-          <SpecialtyMedia src={assets.hero} alt="Atendimento acolhedor com exame panorâmico na tela" expected="hero-clinica-geral.jpg" loading="eager" className="absolute inset-0" placeholderClassName="bg-[#F6F2EA] text-[#8C735B]" />
+          <SpecialtyMedia src={assets.hero} alt="Profissional realizando atendimento odontológico" expected="hero-clinica-geral.jpg" loading="eager" className="absolute inset-0" placeholderClassName="bg-[#F6F2EA] text-[#8C735B]" />
           <div aria-hidden="true" className="absolute inset-0 bg-[#F6F2EA]/[.82] lg:bg-transparent lg:bg-[linear-gradient(90deg,#F6F2EA_0%,rgba(246,242,234,.92)_42%,rgba(246,242,234,.15)_100%)]" />
           <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#F6F2EA] via-transparent to-[#F6F2EA]/40" />
         </div>
