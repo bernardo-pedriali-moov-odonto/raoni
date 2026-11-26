@@ -1,4 +1,4 @@
-import { FaWhatsapp } from "react-icons/fa";
+import { WhatsAppIcon as FaWhatsapp } from "@/components/WhatsAppIcon";
 import { whatsappLink } from "@/config/siteConfig";
 
 export function FloatingWhatsApp({ message }: { message?: string } = {}) {

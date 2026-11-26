@@ -12,19 +12,28 @@ type SpecialtyMediaProps = {
   onError?: () => void;
 };
 
+const optimizedHeroes: Record<string, string> = {
+  "/images/hero-clinica-geral.jpg": "/images/hero-clinica-geral.webp",
+  "/images/hero-implantes.png": "/images/hero-implantes.webp",
+  "/images/lentes-hero.jpg": "/images/lentes-hero.webp",
+};
+
 export function SpecialtyMedia({ src, alt, expected, className = "", placeholderClassName = "", loading = "lazy", onLoad, onError }: SpecialtyMediaProps) {
   const [imageState, setImageState] = useState({ src, status: "loading" });
   const status = imageState.src === src ? imageState.status : "loading";
   const failed = status === "missing";
   return (
     <div className={`specialty-media ${className}`} data-image-state={status}>
-      {!failed && <img src={src} alt={alt} loading={loading} onLoad={() => {
+      {!failed && <picture className="contents">
+        {optimizedHeroes[src] && <source type="image/webp" srcSet={optimizedHeroes[src]} />}
+        <img src={src} alt={alt} loading={loading} decoding="async" {...{ fetchpriority: loading === "eager" ? "high" : "auto" }} onLoad={() => {
         setImageState({ src, status: "loaded" });
         onLoad?.();
       }} onError={() => {
         setImageState({ src, status: "missing" });
         onError?.();
-      }} />}
+      }} />
+      </picture>}
       {failed && (
         <div className={`specialty-placeholder ${placeholderClassName}`} role="img" aria-label={`Imagem indisponível: ${expected}`}>
           <Camera size={21} strokeWidth={1.25} aria-hidden="true" />

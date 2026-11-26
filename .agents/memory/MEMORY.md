@@ -3,3 +3,4 @@
 - [Proteção no servidor de prévia](preview-security.md) — recusas de acesso a arquivos privados geram erros no logger do Vite, mas não devem encerrar o servidor.
 - [Navegação por especialidade](specialty-navigation.md) — manter quatro abas visíveis e páginas completas; especialidades não são âncoras nem conteúdo embutido na Home.
 - [Animações nos testes DOM](dom-animation-testing.md) — Happy DOM exige remover a propriedade animate para usar o driver JS do Framer sem rejeições no encerramento.
+- [Desempenho na prévia](preview-performance.md) — catálogos de ícones podem pesar vários MB no Vite mesmo quando o build de produção elimina ícones não usados.

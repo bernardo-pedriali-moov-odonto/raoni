@@ -88,6 +88,16 @@ test("Lentes and Implantes have mobile-only photo backgrounds and keep desktop i
   assert.ok(render("/implantes").includes("lg:col-span-5 lg:block lg:max-w-[520px]"));
 });
 
+test("specialty heroes offer smaller WebP sources and keep the original fallback images", () => {
+  for (const slug of ["clinico-geral", "lentes", "implantes"] as const) {
+    const html = render(`/${slug}`);
+    const original = siteConfig.specialtyAssets[slug].hero;
+    assert.ok(html.includes(`type="image/webp" srcSet="${original.replace(/\.(jpg|png)$/, ".webp")}"`));
+    assert.ok(html.includes(`src="${original}"`));
+    assert.ok(html.includes('fetchpriority="high"'));
+  }
+});
+
 test("unknown routes have safe Home content instead of a broken page", () => {
   const html = render("/pagina-inexistente");
   assert.ok(html.includes("Reabilitação oral e próteses com"));

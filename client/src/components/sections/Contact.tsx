@@ -1,5 +1,5 @@
 import { ArrowRight, Instagram, MapPin, Phone } from "lucide-react";
-import { SiWhatsapp } from "react-icons/si";
+import { WhatsAppIcon as SiWhatsapp } from "@/components/WhatsAppIcon";
 import { FadeIn } from "@/components/FadeIn";
 import { LocationView } from "@/components/LocationView";
 import { siteConfig, whatsappLink } from "@/config/siteConfig";

@@ -48,6 +48,8 @@ Enquanto uma imagem não carregar, o espaço mantém sua proporção e exibe um 
 
 **Ainda pendentes:** somente os pares de antes/depois listados abaixo. As fotos recebidas são usadas nos espaços de apresentação, planejamento, atendimento e localização; não representam casos de antes/depois. O bloco de localização em todas as páginas alterna entre a fachada e o mapa, mantendo o link externo de rotas.
 
+Os heros de especialidades têm versões WebP leves (`hero-clinica-geral.webp`, `hero-implantes.webp`, `lentes-hero.webp`), selecionadas pelo navegador via `<picture>`, com os arquivos originais como alternativa. Ao trocar qualquer uma dessas três fotos, atualizar também sua versão WebP para que a imagem nova apareça em todos os navegadores.
+
 ### Lentes — marfim e dourado, composição editorial
 
 | Arquivo esperado | Uso | Proporção recomendada |
