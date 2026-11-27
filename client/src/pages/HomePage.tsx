@@ -12,12 +12,13 @@ import { Footer } from "@/components/sections/Footer";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { siteConfig } from "@/config/siteConfig";
 import { captureAttribution } from "@/lib/attribution";
+import { useLocale } from "@/i18n/useLocale";
+import { usePageMetadata } from "@/hooks/usePageMetadata";
 
 export default function HomePage() {
+  const { copy, locale } = useLocale();
+  usePageMetadata(`Raoni Odontologia Estética | ${copy.home.eyebrow}`, copy.home.subheadline);
   useEffect(() => {
-    document.title = "Raoni Odontologia Estética | Reabilitação Oral em Alphaville";
-    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    if (description) description.content = "Reabilitação oral e próteses com aparência natural em Alphaville, Barueri. Planejamento integrado entre a Raoni Odontologia Estética e o laboratório Custom Smile.";
     captureAttribution();
 
     const script = document.createElement("script");
@@ -41,15 +42,15 @@ export default function HomePage() {
     document.getElementById("raoni-business-schema")?.remove();
     document.head.appendChild(script);
     return () => script.remove();
-  }, []);
+  }, [copy.home.eyebrow, copy.home.subheadline, copy.language, locale]);
 
   return (
     <main className="min-h-[100dvh] font-sans">
       <Navbar />
       <Hero />
+      <Treatments />
       <Experience />
       <BeforeAfter />
-      <Treatments />
       <ClinicVideo />
       <Specialist />
       <FAQ />

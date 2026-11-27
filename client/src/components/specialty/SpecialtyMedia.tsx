@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useLocale } from "@/i18n/useLocale";
+import { microcopy } from "@/i18n/translations";
 import { Camera } from "lucide-react";
 
 type SpecialtyMediaProps = {
@@ -19,6 +21,8 @@ const optimizedHeroes: Record<string, string> = {
 };
 
 export function SpecialtyMedia({ src, alt, expected, className = "", placeholderClassName = "", loading = "lazy", onLoad, onError }: SpecialtyMediaProps) {
+  const { locale } = useLocale();
+  const labels = microcopy[locale];
   const [imageState, setImageState] = useState({ src, status: "loading" });
   const status = imageState.src === src ? imageState.status : "loading";
   const failed = status === "missing";
@@ -35,9 +39,9 @@ export function SpecialtyMedia({ src, alt, expected, className = "", placeholder
       }} />
       </picture>}
       {failed && (
-        <div className={`specialty-placeholder ${placeholderClassName}`} role="img" aria-label={`Imagem indisponível: ${expected}`}>
+        <div className={`specialty-placeholder ${placeholderClassName}`} role="img" aria-label={labels.imageUnavailable.replace("{file}", expected)}>
           <Camera size={21} strokeWidth={1.25} aria-hidden="true" />
-          <span className="specialty-placeholder-badge">Aguardando: {expected}</span>
+          <span className="specialty-placeholder-badge">{labels.waitingFor.replace("{file}", expected)}</span>
         </div>
       )}
     </div>
@@ -49,6 +53,8 @@ export function BeforeAfter({ item, ethicalNote, tone = "light" }: {
   ethicalNote: string;
   tone?: "light" | "dark";
 }) {
+  const { locale } = useLocale();
+  const labels = microcopy[locale];
   const [position, setPosition] = useState(50);
   const [beforeReady, setBeforeReady] = useState(false);
   const [afterReady, setAfterReady] = useState(false);
@@ -59,22 +65,22 @@ export function BeforeAfter({ item, ethicalNote, tone = "light" }: {
     <article className={`specialty-case specialty-case-${tone}`}>
       <div className={`specialty-case-frame ${ready ? "is-ready" : "is-pending"}`}>
         <div className="specialty-case-layer">
-          <SpecialtyMedia src={item.before} alt="Imagem anterior do caso clínico" expected={beforeName} className="specialty-case-image" onLoad={() => setBeforeReady(true)} onError={() => setBeforeReady(false)} />
-          <span className="specialty-case-tag">Antes</span>
+          <SpecialtyMedia src={item.before} alt={labels.beforeAlt.replace("{file}", beforeName)} expected={beforeName} className="specialty-case-image" onLoad={() => setBeforeReady(true)} onError={() => setBeforeReady(false)} />
+          <span className="specialty-case-tag">{labels.before}</span>
         </div>
         <div className="specialty-case-after" style={ready ? { clipPath: `inset(0 0 0 ${position}%)` } : undefined}>
-          <SpecialtyMedia src={item.after} alt="Imagem posterior do caso clínico" expected={afterName} className="specialty-case-image" onLoad={() => setAfterReady(true)} onError={() => setAfterReady(false)} />
-          <span className="specialty-case-tag">Depois</span>
+          <SpecialtyMedia src={item.after} alt={labels.afterAlt.replace("{file}", afterName)} expected={afterName} className="specialty-case-image" onLoad={() => setAfterReady(true)} onError={() => setAfterReady(false)} />
+          <span className="specialty-case-tag">{labels.after}</span>
         </div>
         {ready && <div className="specialty-case-divider" style={{ left: `${position}%` }} aria-hidden="true"><span /></div>}
       </div>
       <div className="specialty-case-controls">
-        <div className="flex items-baseline justify-between gap-4"><h3>{item.title}</h3><span className="specialty-case-status">{ready ? "Comparação disponível" : "Imagens não autorizadas / indisponíveis"}</span></div>
+        <div className="flex items-baseline justify-between gap-4"><h3>{item.title}</h3><span className="specialty-case-status">{ready ? labels.caseReady : labels.caseMissing}</span></div>
         <label className="specialty-case-range">
-          <span className="sr-only">Deslize para comparar antes e depois</span>
-          <input className="specialty-slider" type="range" min="0" max="100" value={position} disabled={!ready} onChange={(event) => setPosition(Number(event.target.value))} aria-label={`Comparar imagens do caso: ${item.title}`} />
+          <span className="sr-only">{labels.sliderHint}</span>
+          <input className="specialty-slider" type="range" min="0" max="100" value={position} disabled={!ready} onChange={(event) => setPosition(Number(event.target.value))} aria-label={`${labels.compareCase}: ${item.title}`} />
         </label>
-        {!ready && <p className="specialty-case-missing">Nenhum caso autorizado foi fornecido. A comparação só será exibida quando as duas imagens válidas forem carregadas.</p>}
+        {!ready && <p className="specialty-case-missing">{labels.specialtyMediaPlaceholder}</p>}
       </div>
       <p className="specialty-ethics">{ethicalNote}</p>
     </article>

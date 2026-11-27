@@ -1,5 +1,7 @@
 import { useRef, useState } from "react";
 import { ChevronsLeftRight } from "lucide-react";
+import { useLocale } from "@/i18n/useLocale";
+import { microcopy } from "@/i18n/translations";
 
 export type BeforeAfterCase = {
   id: string;
@@ -13,6 +15,10 @@ type BeforeAfterSliderProps = {
 };
 
 export function BeforeAfterSlider({ item }: BeforeAfterSliderProps) {
+  const { locale } = useLocale();
+  const labels = microcopy[locale];
+  const before = labels.before;
+  const after = labels.after;
   const [position, setPosition] = useState(50);
   const [beforeLoaded, setBeforeLoaded] = useState(false);
   const [afterLoaded, setAfterLoaded] = useState(false);
@@ -54,29 +60,29 @@ export function BeforeAfterSlider({ item }: BeforeAfterSliderProps) {
         {item.after && <img className="sr-only" src={item.after} alt="" onLoad={() => setAfterLoaded(true)} onError={() => setAfterFailed(true)} />}
         {pairReady ? <>
           <div className="specialty-case-layer specialty-case-image">
-            <img src={item.before} alt={`${item.title} — antes`} draggable={false} />
+             <img src={item.before} alt={`${item.title} — ${before}`} draggable={false} />
           </div>
           <div className="specialty-case-after specialty-case-image" style={{ clipPath: `inset(0 0 0 ${position}%)` }}>
-            <img src={item.after} alt={`${item.title} — depois`} draggable={false} />
+             <img src={item.after} alt={`${item.title} — ${after}`} draggable={false} />
           </div>
-          <span className="specialty-case-tag">ANTES</span>
-          <span className="specialty-case-tag specialty-case-tag-after">DEPOIS</span>
+          <span className="specialty-case-tag">{before.toUpperCase()}</span>
+          <span className="specialty-case-tag specialty-case-tag-after">{after.toUpperCase()}</span>
           <div className="specialty-case-divider" style={{ left: `${position}%` }} aria-hidden="true">
             <span><ChevronsLeftRight size={19} strokeWidth={1.7} /></span>
           </div>
         </> : <>
-          <div className="specialty-case-pending-side" role="img" aria-label={`Antes. Arquivo esperado: ${beforeFilename}`}>
-            <span className="specialty-label">ANTES</span><span className="specialty-placeholder-badge">{beforeFilename}</span>
+          <div className="specialty-case-pending-side" role="img" aria-label={labels.beforeAlt.replace("{file}", beforeFilename)}>
+            <span className="specialty-label">{before.toUpperCase()}</span><span className="specialty-placeholder-badge">{beforeFilename}</span>
           </div>
-          <div className="specialty-case-pending-side" role="img" aria-label={`Depois. Arquivo esperado: ${afterFilename}`}>
-            <span className="specialty-label">DEPOIS</span><span className="specialty-placeholder-badge">{afterFilename}</span>
+          <div className="specialty-case-pending-side" role="img" aria-label={labels.afterAlt.replace("{file}", afterFilename)}>
+            <span className="specialty-label">{after.toUpperCase()}</span><span className="specialty-placeholder-badge">{afterFilename}</span>
           </div>
         </>}
       </div>
       <div className="specialty-case-controls">
         <h3>{item.title}</h3>
         <label className="specialty-case-range">
-          <span className="sr-only">Deslize para comparar antes e depois: {item.title}</span>
+          <span className="sr-only">{labels.sliderHint}: {item.title}</span>
           <input
             className="specialty-slider w-full cursor-ew-resize accent-[#C9A86A]"
             type="range"
@@ -85,7 +91,7 @@ export function BeforeAfterSlider({ item }: BeforeAfterSliderProps) {
             value={position}
             onChange={(event) => setPosition(Number(event.currentTarget.value))}
             disabled={!pairReady}
-            aria-label={`Comparar antes e depois: ${item.title}`}
+            aria-label={`${labels.compare}: ${item.title}`}
           />
         </label>
       </div>

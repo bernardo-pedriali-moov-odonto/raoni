@@ -9,6 +9,7 @@ import ClinicoGeralPage from "./pages/ClinicoGeralPage";
 import LentesPage from "./pages/LentesPage";
 import ImplantesPage from "./pages/ImplantesPage";
 import { siteConfig } from "@/config/siteConfig";
+import { slugFromPath } from "@/i18n/translations";
 
 function ScrollToTop() {
   const [location] = useLocation();
@@ -27,17 +28,24 @@ function ScrollToTop() {
 function Router() {
   const [location, setLocation] = useLocation();
   useEffect(() => {
-    if (location !== "/" && !["/clinico-geral", "/lentes", "/implantes"].includes(location)) {
-      setLocation("/", { replace: true });
-    }
+    const oldSlug = location.replace(/\/$/, "").split("/").filter(Boolean).at(-1);
+    const known = ["clinico-geral", "lentes", "implantes"];
+    if (location === "/") setLocation("/pt", { replace: true });
+    else if (known.includes(oldSlug ?? "") && !/^\/(pt|es|in)\//.test(location)) setLocation(`/pt/${oldSlug}`, { replace: true });
+    else if (!/^\/(pt|es|in)(\/(clinico-geral|lentes|implantes))?\/?$/.test(location)) setLocation("/pt", { replace: true });
   }, [location, setLocation]);
 
+  const [current] = useLocation();
+  const slug = slugFromPath(current);
+  const Page = slug === "clinico-geral" ? ClinicoGeralPage : slug === "lentes" ? LentesPage : slug === "implantes" ? ImplantesPage : HomePage;
   return (
     <Switch>
-      <Route path="/" component={HomePage} />
-      <Route path="/clinico-geral" component={ClinicoGeralPage} />
-      <Route path="/lentes" component={LentesPage} />
-      <Route path="/implantes" component={ImplantesPage} />
+      <Route path="/pt"><HomePage /></Route>
+      <Route path="/es"><HomePage /></Route>
+      <Route path="/in"><HomePage /></Route>
+      <Route path="/pt/:slug"><Page /></Route>
+      <Route path="/es/:slug"><Page /></Route>
+      <Route path="/in/:slug"><Page /></Route>
       <Route><HomePage /></Route>
     </Switch>
   );

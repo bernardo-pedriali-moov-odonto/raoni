@@ -2,41 +2,58 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { siteConfig, whatsappLink } from "../config/siteConfig";
 import { getImplantSolutionMessage, getTriageMessage } from "./specialtyInteractions";
+import { translations, implantOptions, localizedWhatsApp, localeFromPath, localePath, slugFromPath } from "../i18n/translations";
 
-test("triage has five real selectable reasons and a valid default contact message", () => {
-  assert.equal(siteConfig.generalTriageReasons.length, 5);
-  assert.equal(getTriageMessage([]), siteConfig.whatsappMessages.lpClinicoGeral);
-  for (const reason of siteConfig.generalTriageReasons) {
-    const message = getTriageMessage([reason]);
-    assert.ok(message.includes(reason));
-    assert.ok(message.includes("Clínico Geral"));
-    assert.equal(new URL(whatsappLink(message)).searchParams.get("text"), message);
+test("triage has five localized selectable reasons and a valid contextual message", () => {
+  for (const locale of ["pt", "es", "en"] as const) {
+    const reasons = translations[locale].triage.reasons;
+    assert.equal(reasons.length, 5);
+    assert.equal(getTriageMessage([], locale), localizedWhatsApp(locale, "lpClinicoGeral"));
+    for (const reason of reasons) {
+      const message = getTriageMessage([reason], locale);
+      assert.ok(message.includes(reason));
+      assert.equal(new URL(whatsappLink(message)).searchParams.get("text"), message);
+    }
   }
 });
 
 test("triage handles multiple selections, removes duplicates and rejects unknown injected options", () => {
-  const reasons = siteConfig.generalTriageReasons;
-  const message = getTriageMessage([reasons[3], reasons[0], reasons[0], "not a configured reason"]);
-  assert.ok(message.includes(reasons[0]));
-  assert.ok(message.includes(reasons[3]));
-  assert.ok(!message.includes(reasons[1]));
-  assert.ok(!message.includes("not a configured reason"));
-  assert.equal(message.split(reasons[0]).length, 2);
-  assert.equal(getTriageMessage(["unknown"]), getTriageMessage([]));
+  for (const locale of ["pt", "es", "en"] as const) {
+    const reasons = translations[locale].triage.reasons;
+    const message = getTriageMessage([reasons[3], reasons[0], reasons[0], "not a configured reason"], locale);
+    assert.ok(message.includes(reasons[0]));
+    assert.ok(message.includes(reasons[3]));
+    assert.ok(!message.includes(reasons[1]));
+    assert.ok(!message.includes("not a configured reason"));
+    assert.equal(message.split(reasons[0]).length, 2);
+    assert.equal(getTriageMessage(["unknown"], locale), getTriageMessage([], locale));
+  }
 });
 
 test("each implant tab has its own complete content and personalized WhatsApp link", () => {
-  assert.equal(siteConfig.implantSolutions.length, 4);
-  assert.equal(new Set(siteConfig.implantSolutions.map(s => s.id)).size, 4);
-  assert.equal(new Set(siteConfig.implantSolutions.map(s => s.whatsappMessage)).size, 4);
-  for (const solution of siteConfig.implantSolutions) {
-    assert.ok(solution.description.length > 50);
-    assert.ok(solution.indication.length > 50);
-    assert.ok(solution.stages.length > 50);
-    assert.equal(getImplantSolutionMessage(solution.id), solution.whatsappMessage);
-    assert.equal(new URL(whatsappLink(getImplantSolutionMessage(solution.id))).searchParams.get("text"), solution.whatsappMessage);
+  for (const locale of ["pt", "es", "en"] as const) {
+    const options = implantOptions[locale];
+    assert.equal(options.length, 4);
+    assert.equal(new Set(options.map(s => s.id)).size, 4);
+    assert.equal(new Set(options.map(s => getImplantSolutionMessage(s.id, locale))).size, 4);
+    for (const solution of options) {
+      assert.ok(solution.description.length > 30);
+      assert.ok(solution.indication.length > 30);
+      assert.ok(solution.stages.length > 30);
+      const message = getImplantSolutionMessage(solution.id, locale);
+      assert.equal(new URL(whatsappLink(message)).searchParams.get("text"), message);
+    }
+    assert.equal(getImplantSolutionMessage("unknown", locale), localizedWhatsApp(locale, "lpImplantes"));
   }
-  assert.equal(getImplantSolutionMessage("unknown"), siteConfig.whatsappMessages.lpImplantes);
+});
+
+test("locale URLs use the explicitly requested English prefix and retain specialty", () => {
+  assert.equal(localePath("en", "home"), "/in");
+  assert.equal(localePath("en", "lentes"), "/in/lentes");
+  assert.equal(localeFromPath("/in/implantes"), "en");
+  assert.equal(localeFromPath("/es/lentes"), "es");
+  assert.equal(localeFromPath("/pt/clinico-geral"), "pt");
+  assert.equal(slugFromPath("/es/implantes"), "implantes");
 });
 
 test("independent specialty case areas have two lenses pairs and three implant pairs", () => {

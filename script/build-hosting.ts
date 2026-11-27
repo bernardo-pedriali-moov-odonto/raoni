@@ -3,6 +3,7 @@ import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 import { build as viteBuild } from "vite";
+import { validateHostingPackage } from "./validate-hosting";
 
 const execFileAsync = promisify(execFile);
 const outputDir = path.resolve("dist/hostinger");
@@ -40,8 +41,13 @@ INSTALAÇÃO EM HOSTINGER / HOSTGATOR (APACHE OU LITESPEED)
    dentro da pasta pública, e não dentro de uma subpasta hostinger/.
 4. Se o painel ocultar arquivos iniciados por ponto, ative "mostrar arquivos
    ocultos" e confirme que .htaccess foi enviado.
-5. Abra o domínio e teste também /clinico-geral, /lentes e /implantes,
-   inclusive atualizando a página diretamente nessas rotas.
+5. Abra o domínio e teste as 12 rotas abaixo, inclusive atualizando a página
+   diretamente em cada uma delas:
+   Português: /pt, /pt/clinico-geral, /pt/lentes, /pt/implantes
+   Espanhol:  /es, /es/clinico-geral, /es/lentes, /es/implantes
+   Inglês:    /in, /in/clinico-geral, /in/lentes, /in/implantes
+   O prefixo inglês é /in (não /en). A raiz / encaminha para /pt.
+   Links antigos /clinico-geral, /lentes e /implantes encaminham para PT.
 
 NGINX
 O Nginx não lê .htaccess. Configure a raiz do domínio para apontar para esta
@@ -54,6 +60,8 @@ pasta e use dentro do bloco server:
 OBSERVAÇÕES
 - Este pacote é somente estático: não precisa de Node.js, banco de dados ou
   processo de servidor para exibir as páginas atuais.
+- Não abra o index.html por duplo clique (file://). Envie os arquivos para
+  uma hospedagem HTTP/HTTPS, pois os recursos usam caminhos da raiz do domínio.
 - Os botões de contato abrem WhatsApp/telefone. Mapas, Street View e fontes
   dependem de conexão com os serviços externos do Google.
 - Publique os arquivos na raiz do domínio (ou na raiz configurada para ele).
@@ -89,6 +97,7 @@ async function buildStaticHostingPackage() {
     throw new Error("Não foi possível criar dist/hostinger.zip. Confirme que o comando zip está instalado.", { cause: error });
   }
 
+  await validateHostingPackage(outputDir, archivePath);
   console.log(`Arquivos do site: ${outputDir}`);
   console.log(`Pacote para upload: ${archivePath}`);
 }

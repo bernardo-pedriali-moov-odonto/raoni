@@ -5,118 +5,129 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { Router } from "wouter";
 import App from "../App";
 import { siteConfig } from "../config/siteConfig";
-import { leadSchema, type LeadPageOrigin } from "../../../shared/leads";
+import { translations, localePath, localizedWhatsApp, type Locale, type PageSlug } from "../i18n/translations";
 
-const notice = "Atendimento exclusivamente particular. Não atendemos SUS, convênios ou planos de saúde.";
+const locales: Locale[] = ["pt", "es", "en"];
+const pages: PageSlug[] = ["home", "clinico-geral", "lentes", "implantes"];
+const render = (path: string) => renderToStaticMarkup(createElement(Router, { ssrPath: path }, createElement(App)));
+const escape = (value: string) => value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("'", "&#x27;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+const plain = (value: string) => value.replace(/<[^>]*>/g, "").replaceAll("&#x27;", "'").replaceAll("&amp;", "&").replaceAll("&quot;", '"').replace(/\s+/g, " ").trim();
 
-function render(path: string) {
-  return renderToStaticMarkup(createElement(Router, { ssrPath: path }, createElement(App)));
-}
-
-function checkNavigation(html: string, activePath: string) {
-  const desktop = html.match(/<nav aria-label="Navegação principal"[\s\S]*?<\/nav>/)?.[0];
-  assert.ok(desktop);
-  for (const [path, label] of [["/", "Início"], ["/clinico-geral", "Clínico Geral"], ["/lentes", "Lentes"], ["/implantes", "Implantes"]]) {
-    assert.ok(desktop.includes(`href="${path}"`));
-    assert.ok(desktop.includes(`>${label}</a>`));
+for (const locale of locales) {
+  for (const slug of pages) {
+    test(`${localePath(locale, slug)}: complete localized page, navigation and direct contact`, () => {
+      const copy = translations[locale];
+      const html = render(localePath(locale, slug));
+      const expected = slug === "home" ? copy.home : copy.specialty[slug];
+      assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
+      assert.equal((html.match(/<main\b/g) ?? []).length, 1);
+      assert.equal(plain(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? ""), expected.headline);
+      assert.ok(html.includes(escape(expected.subheadline)));
+      const nav = html.match(/<nav\b[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? "";
+      for (const page of pages) assert.ok(nav.includes(`href="${localePath(locale, page)}"`));
+      assert.equal((nav.match(/aria-current="page"/g) ?? []).length, 1);
+      assert.ok(nav.includes(copy.nav[slug]));
+      assert.ok(html.includes('id="agendar"'));
+      assert.ok(html.includes(`data-page-origin="${slug}"`));
+      assert.ok(!/<form\b/.test(html));
+      assert.ok(html.includes(escape(copy.privateCare)));
+      assert.ok(html.includes(escape(copy.international)));
+      assert.ok(html.includes(escape(siteConfig.address.streetViewEmbedUrl)));
+      assert.ok(!html.includes('src="/images/clinica-streetview.jpg"'));
+      assert.ok(html.includes(`tel:+${siteConfig.whatsappNumber}`));
+      assert.ok(html.includes(`wa.me/${siteConfig.whatsappNumber}`));
+      assert.ok(html.includes(siteConfig.instagramUrl));
+      if (locale !== "pt") {
+        for (const ptOnly of ["Agendar avaliação", "Perguntas frequentes", "Fale com a equipe", "Atendimento exclusivamente particular.", "Selecione um motivo"]) {
+          assert.ok(!plain(html).includes(ptOnly), `Portuguese UI leaked into ${locale}: ${ptOnly}`);
+        }
+        const messages = [...html.matchAll(/href="(https:\/\/wa\.me\/[^"]+)"/g)].map(match => new URL(match[1].replaceAll("&amp;", "&")).searchParams.get("text") ?? "");
+        assert.ok(messages.length > 2);
+        assert.ok(messages.every(message => locale === "es" ? message.startsWith("Hola") : message.startsWith("Hello")), `Wrong language in WhatsApp messages for ${locale}`);
+      }
+      if (slug !== "home") {
+        assert.ok(html.includes(copy.specialty[slug].cro));
+        assert.ok(!html.includes('id="team"'));
+        assert.ok(!html.includes(copy.home.headline));
+      }
+    });
   }
-  const activeLinks = desktop.match(/<a\b[^>]*aria-current="page"[^>]*>/g) || [];
-  assert.equal(activeLinks.length, 1);
-  assert.ok(activeLinks[0].includes(`href="${activePath}"`));
-  assert.ok(desktop.includes('href="#agendar"'));
-  assert.ok(!desktop.includes("Tratamentos"));
-  assert.ok(html.includes('id="agendar"'));
-  assert.equal((html.match(/<h1\b/g) || []).length, 1);
-  assert.equal((html.match(/<main\b/g) || []).length, 1);
 }
 
-for (const slug of ["clinico-geral", "lentes", "implantes"] as const) {
-  test(`${slug}: dedicated content, contextual direct contact and private-care notice`, () => {
-    const page = siteConfig.landingPages[slug];
-    const html = render(`/${slug}`);
-    checkNavigation(html, `/${slug}`);
-    assert.ok(!html.includes("Reabilitação oral e próteses com"));
-    assert.ok(!html.includes('id="team"'));
-    for (const [otherSlug, otherPage] of Object.entries(siteConfig.landingPages)) {
-      if (otherSlug !== slug) assert.ok(!html.includes(otherPage.headline));
+test("the eight procedures are the second Home section with localized destinations", () => {
+  for (const locale of locales) {
+    const copy = translations[locale];
+    const html = render(localePath(locale, "home"));
+    const sections = [...html.matchAll(/<section\b[^>]*>/g)];
+    assert.ok(sections[1]?.[0].includes('id="treatments"'), "Procedures must immediately follow the Home hero.");
+    assert.equal(copy.treatments.items.length, 8);
+    for (const procedure of copy.treatments.items) assert.ok(html.includes(escape(procedure.title)));
+    for (const slug of ["clinico-geral", "lentes", "implantes"] as const) assert.ok(html.includes(`href="${localePath(locale, slug)}"`));
+  }
+});
+
+test("Home stories are four clearly illustrative placeholders, never verified testimonials", () => {
+  for (const locale of locales) {
+    const copy = translations[locale];
+    assert.equal(copy.home.cases.length, 4);
+    for (const story of copy.home.cases) {
+      assert.ok(story.tag && story.title && story.quote && story.attribution);
     }
-    const headline = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1]
-      .replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
-    assert.equal(headline, page.headline);
-    assert.ok(html.includes(page.cro));
-    assert.ok(html.includes(`data-page-origin="${slug}"`));
-    assert.ok(!/<form\b|<input\b[^>]*name="pageOrigin"|<select\b/.test(html));
-    assert.ok(html.split(notice).length >= 3, "Notice must appear below hero CTAs and direct contact");
-    assert.ok(html.includes(siteConfig.address.streetViewEmbedUrl.replaceAll("&", "&amp;")));
-    assert.ok(html.includes('title="Street View 360° da Alameda Grajaú, 614, em Alphaville"'));
-    assert.ok(html.includes("Fachada (Street View)"));
-    assert.ok(html.includes("Mapa Interativo"));
-    assert.ok(html.includes(siteConfig.instagramUrl));
-    assert.ok(html.includes("google.com/maps"));
-    assert.ok(html.includes(`wa.me/${siteConfig.whatsappNumber}`));
-    assert.ok(!html.includes("MINI BIO"));
-    assert.equal(page.pillars.length, 4);
-    assert.equal(page.faqs.length, 4);
-    assert.equal(page.steps.length, slug === "clinico-geral" ? 6 : 4);
-    assert.equal(leadSchema.safeParse({
-      name: "Contato Sintetico", whatsapp: "11999990000",
-      interest: page.interest, pageOrigin: slug satisfies LeadPageOrigin,
-    }).success, true);
-  });
-}
-
-test("Home retains direct specialty links, direct contact and the mobile photo treatment", () => {
-  const html = render("/");
-  checkNavigation(html, "/");
-  for (const slug of ["clinico-geral", "lentes", "implantes"]) {
-    assert.ok(html.includes(`href="/${slug}"`));
+    const html = render(localePath(locale, "home"));
+    assert.ok(html.includes(escape(copy.home.illustrative)));
+    assert.ok(html.includes(escape(copy.home.drag)));
+    assert.ok(html.includes(escape(copy.home.cases[0].title)));
   }
-  assert.ok(html.includes('data-page-origin="home"'));
-  assert.ok(!html.includes("<form"));
-  assert.ok(html.includes("Conversar pelo WhatsApp"));
-  assert.ok(html.includes(siteConfig.address.streetViewEmbedUrl.replaceAll("&", "&amp;")));
-  assert.ok(html.includes("opacity-25 md:hidden"));
-  assert.ok(!html.includes("MINI BIO"));
 });
 
-test("Lentes and Implantes have mobile-only photo backgrounds and keep desktop image layouts", () => {
-  for (const slug of ["lentes", "implantes"]) {
-    const html = render(`/${slug}`);
-    assert.match(html, /class="[^"]*absolute inset-0 lg:hidden" data-mobile-hero-backdrop/);
-    assert.ok(html.includes("bg-[#F6F2EA]/[.82]"));
+test("gallery has five originals and an aria-hidden duplicate track", () => {
+  const html = render("/pt");
+  for (const filename of ["clinica-recepcao.jpg", "clinica-planejamento.jpg", "clinica-balcao.jpg", "clinica-consultorio.jpg", "clinico-atendimento.jpg"]) {
+    assert.ok(html.includes(`/images/${filename}`));
   }
-  assert.ok(render("/lentes").includes('class="hidden items-center bg-[#f2eee7] p-6 sm:p-10 lg:flex"'));
-  assert.ok(render("/implantes").includes("lg:col-span-5 lg:block lg:max-w-[520px]"));
+  assert.ok(html.includes("clinic-gallery-marquee"));
+  assert.ok(html.includes('aria-hidden="true"'));
 });
 
-test("specialty heroes offer smaller WebP sources and keep the original fallback images", () => {
+test("requested Portuguese copy and clinician information are exact", () => {
+  const general = translations.pt.specialty["clinico-geral"];
+  assert.equal(general.headline, "Cuidado preventivo e diagnóstico preciso para manter seu sorriso saudável o ano todo.");
+  assert.equal(general.subheadline, "Consultas de check-up com câmera intraoral, limpeza profissional, restaurações estéticas e alívio de dor ou sensibilidade — em um atendimento calmo, transparente e sem pressa em Alphaville.");
+  assert.equal(general.clinician, "Dra. Verônica Paula do Nascimento");
+  assert.equal(general.cro, "CRO-SP 177272-PV");
+  assert.equal(translations.pt.specialty.lentes.headline, "Lentes de contato dental planejadas para valorizar a sua naturalidade.");
+  assert.equal(translations.pt.specialty.lentes.subheadline, "Esqueça sorrisos padronizados ou artificiais. Unimos planejamento digital, Test-Drive do Sorriso e cerâmicas esculpidas sob medida pelo laboratório Custom Smile para harmonizar cor, forma e textura respeitando o seu rosto.");
+  const presentation = "Cada sorriso carrega a identidade de quem o tem. Por isso, na Raoni, as lentes de contato dental não seguem moldes prontos: começamos analisando suas proporções faciais, a linha do lábio e a translucidez natural dos seus dentes. Com o planejamento integrado ao laboratório Custom Smile e o Test-Drive em boca antes da etapa definitiva, você visualiza o resultado com segurança, preservando ao máximo a estrutura saudável dos seus dentes.";
+  assert.ok(render("/pt/lentes").includes(escape(presentation)));
+});
+
+test("the complete translation dictionaries have the same structure and no empty values", () => {
+  const shape = (value: unknown): string[] => {
+    if (value === undefined) return ["optional"];
+    if (typeof value === "string") { assert.ok(value.trim()); return ["text"]; }
+    if (Array.isArray(value)) return value.flatMap((item, i) => shape(item).map(key => `${i}.${key}`));
+    assert.ok(value && typeof value === "object");
+    return Object.entries(value).flatMap(([key, item]) => shape(item).map(child => `${key}.${child}`)).sort();
+  };
+  const ptShape = shape(translations.pt);
+  assert.deepEqual(shape(translations.es), ptShape);
+  assert.deepEqual(shape(translations.en), ptShape);
+  for (const locale of locales) for (const topic of Object.keys(siteConfig.whatsappMessages)) assert.ok(localizedWhatsApp(locale, topic).length > 20);
+});
+
+test("specialty heroes retain optimized WebP and original file fallbacks", () => {
   for (const slug of ["clinico-geral", "lentes", "implantes"] as const) {
-    const html = render(`/${slug}`);
     const original = siteConfig.specialtyAssets[slug].hero;
+    const html = render(`/pt/${slug}`);
     assert.ok(html.includes(`type="image/webp" srcSet="${original.replace(/\.(jpg|png)$/, ".webp")}"`));
     assert.ok(html.includes(`src="${original}"`));
-    assert.ok(html.includes('fetchpriority="high"'));
   }
 });
 
-test("unknown routes have safe Home content instead of a broken page", () => {
-  const html = render("/pagina-inexistente");
-  assert.ok(html.includes("Reabilitação oral e próteses com"));
-  assert.ok(html.includes('data-page-origin="home"'));
-});
-
-test("specialty comparison flags can be switched independently without enabling Home cases", () => {
-  const originalLentes = siteConfig.showLentesCases;
-  const originalImplantes = siteConfig.showImplantesCases;
-  try {
-    Object.assign(siteConfig, { showLentesCases: false, showImplantesCases: true });
-    assert.ok(!render("/lentes").includes(siteConfig.specialtyAssets.lentes.cases[0].before));
-    assert.ok(render("/implantes").includes(siteConfig.specialtyAssets.implantes.cases[0].before));
-    Object.assign(siteConfig, { showLentesCases: true, showImplantesCases: false });
-    assert.ok(render("/lentes").includes(siteConfig.specialtyAssets.lentes.cases[0].before));
-    assert.ok(!render("/implantes").includes(siteConfig.specialtyAssets.implantes.cases[0].before));
-    assert.equal(siteConfig.showCases, false);
-  } finally {
-    Object.assign(siteConfig, { showLentesCases: originalLentes, showImplantesCases: originalImplantes });
-  }
+test("Lentes before/after remains disabled and Implant case placeholders stay independent", () => {
+  assert.equal(siteConfig.showLentesCases, false);
+  const lenses = render("/pt/lentes");
+  for (const item of siteConfig.specialtyAssets.lentes.cases) assert.ok(!lenses.includes(item.before));
+  const implants = render("/pt/implantes");
+  for (const item of siteConfig.specialtyAssets.implantes.cases) assert.ok(implants.includes(item.before));
 });

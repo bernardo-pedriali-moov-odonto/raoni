@@ -1,24 +1,16 @@
 import { useEffect } from "react";
 import type { LeadPageOrigin } from "@shared/leads";
-import { siteConfig } from "@/config/siteConfig";
 import { captureAttribution } from "@/lib/attribution";
-
+import { useLocale } from "@/i18n/useLocale";
+import { usePageMetadata } from "./usePageMetadata";
 type SpecialtySlug = Exclude<LeadPageOrigin, "home">;
-
-/** Shared browser behavior, not a shared page composition. */
+/** Locale-aware copy and metadata shared by the independent specialty screens. */
 export function useSpecialtyPage(slug: SpecialtySlug) {
-  const page = siteConfig.landingPages[slug];
+  const { copy, locale } = useLocale();
+  const page = copy.specialty[slug];
+  usePageMetadata(page.title, page.description);
   useEffect(() => {
     captureAttribution();
-    document.title = page.title;
-    let description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    if (!description) {
-      description = document.createElement("meta");
-      description.name = "description";
-      document.head.appendChild(description);
-    }
-    description.content = page.description;
-  }, [page.title, page.description]);
-  const bio = siteConfig.team.find(person => person.cro === page.cro)?.bio;
-  return { ...page, approvedBio: bio && !bio.startsWith("[") ? bio : undefined };
+  }, [copy.language, page.title, page.description, locale]);
+  return page;
 }
