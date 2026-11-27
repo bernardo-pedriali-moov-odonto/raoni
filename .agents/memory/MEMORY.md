@@ -4,3 +4,4 @@
 - [Navegação por especialidade](specialty-navigation.md) — manter quatro abas visíveis e páginas completas; especialidades não são âncoras nem conteúdo embutido na Home.
 - [Animações nos testes DOM](dom-animation-testing.md) — Happy DOM exige remover a propriedade animate para usar o driver JS do Framer sem rejeições no encerramento.
 - [Desempenho na prévia](preview-performance.md) — catálogos de ícones podem pesar vários MB no Vite mesmo quando o build de produção elimina ícones não usados.
+- [Atendimento internacional](international-care.md) — o usuário informou atendimento em português, espanhol e inglês para pacientes estrangeiros.
