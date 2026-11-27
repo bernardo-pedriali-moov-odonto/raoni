@@ -53,7 +53,7 @@ for (const slug of ["clinico-geral", "lentes", "implantes"] as const) {
     assert.ok(html.includes("Mapa Interativo"));
     assert.ok(html.includes(siteConfig.instagramUrl));
     assert.ok(html.includes("google.com/maps"));
-    assert.ok(html.includes("wa.me/5511967408035"));
+    assert.ok(html.includes(`wa.me/${siteConfig.whatsappNumber}`));
     assert.ok(!html.includes("MINI BIO"));
     assert.equal(page.pillars.length, 4);
     assert.equal(page.faqs.length, 4);

@@ -1,7 +1,7 @@
 export const siteConfig = {
   brandName: "Raoni Odontologia Estética",
-  whatsappNumber: "5511967408035",
-  whatsappDisplay: "(11) 96740-8035",
+  whatsappNumber: "5511995305792",
+  whatsappDisplay: "(11) 99530-5792",
   instagramUrl: "https://www.instagram.com/raoniodontologiaestetica",
   instagramHandle: "@raoniodontologiaestetica",
   address: {
