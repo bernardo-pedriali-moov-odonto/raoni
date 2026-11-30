@@ -24,7 +24,6 @@ export default function HomePage() {
   return (
     <main className="min-h-[100dvh] font-sans">
       <Navbar />
-      <h1 className="sr-only">{copy.home.headline}</h1>
       <Hero />
       <Treatments />
       <ClinicVideo variant="home" />

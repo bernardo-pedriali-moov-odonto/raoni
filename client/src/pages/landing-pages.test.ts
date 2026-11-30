@@ -22,7 +22,7 @@ for (const locale of locales) {
       assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
       assert.equal((html.match(/<main\b/g) ?? []).length, 1);
       assert.equal(plain(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? ""), expected.headline);
-      if (slug !== "home") assert.ok(html.includes(escape(expected.subheadline)));
+      assert.ok(html.includes(escape(expected.subheadline)));
       const nav = html.match(/<nav\b[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? "";
       for (const page of pages) assert.ok(nav.includes(`href="${localePath(locale, page)}"`));
       assert.equal((nav.match(/aria-current="page"/g) ?? []).length, 1);
@@ -66,14 +66,19 @@ test("the eight procedures are the second Home section with localized destinatio
   }
 });
 
-test("Home Hero contains only the original static image without stories or controls", () => {
+test("Home Hero keeps its original copy and actions beside one static photo without stories", () => {
   for (const locale of locales) {
     const html = render(localePath(locale, "home"));
     const hero = html.match(/<section id="hero"[\s\S]*?<\/section>/)?.[0] ?? "";
     assert.equal((hero.match(/<img\b/g) ?? []).length, 1);
     assert.ok(hero.includes('src="/images/clinica-planejamento.jpg"'));
-    assert.ok(!/<(?:button|a|h[1-6]|p|article)\b/.test(hero));
-    assert.equal(plain(hero), "");
+    assert.ok(hero.includes(escape(translations[locale].home.headline)));
+    assert.ok(hero.includes(escape(translations[locale].home.subheadline)));
+    assert.ok(hero.includes('href="#agendar"'));
+    assert.ok(hero.includes('href="#treatments"'));
+    assert.ok(!/<(?:button|article)\b/.test(hero));
+    assert.ok(!hero.includes('aria-roledescription='));
+    assert.ok(!/<h1[^>]*class="[^"]*sr-only/.test(html));
     assert.ok(!hero.includes("hero-story"));
     assert.ok(!html.includes(escape(translations[locale].home.illustrative)));
   }

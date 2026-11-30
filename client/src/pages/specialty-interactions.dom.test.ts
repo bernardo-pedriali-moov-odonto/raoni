@@ -182,14 +182,20 @@ test("switching languages cannot leak previously selected Portuguese triage text
   assert.ok(waMessages(container).every(message => message.startsWith("Hello")));
 });
 
-test("Home Hero stays static after click and keyboard and has no interactive controls", () => {
+test("Home Hero retains visible copy and working action links while its photo stays static", () => {
   const { container } = page("/pt");
   const hero = container.querySelector<HTMLElement>("#hero")!;
   const image = within(hero).getByRole("img");
   assert.equal(image.getAttribute("src"), "/images/clinica-planejamento.jpg");
   assert.ok(image.getAttribute("alt")?.includes("planejamento"));
-  assert.equal(hero.textContent, "");
-  assert.equal(hero.querySelector("button, a, [tabindex], [aria-roledescription]"), null);
+  const heading = within(hero).getByRole("heading", { level: 1, name: translations.pt.home.headline });
+  assert.ok(!heading.classList.contains("sr-only"));
+  assert.ok(hero.textContent?.includes(translations.pt.home.subheadline));
+  assert.equal(within(hero).getByRole("link", { name: translations.pt.home.appointment }).getAttribute("href"), "#agendar");
+  assert.equal(within(hero).getByRole("link", { name: translations.pt.home.explore }).getAttribute("href"), "#treatments");
+  assert.ok(container.querySelector("#agendar"));
+  assert.ok(container.querySelector("#treatments"));
+  assert.equal(hero.querySelector("button, [tabindex], [aria-roledescription], blockquote"), null);
   fireEvent.click(image);
   fireEvent.keyDown(hero, { key: "ArrowRight" });
   assert.equal(image.getAttribute("src"), "/images/clinica-planejamento.jpg");
