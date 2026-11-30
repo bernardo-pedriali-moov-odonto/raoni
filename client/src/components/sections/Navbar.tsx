@@ -2,9 +2,9 @@ import { useEffect, useState, type MouseEvent } from "react";
 import { Menu, MessageCircle, X } from "lucide-react";
 import { useLocation } from "wouter";
 import { BrandLogotype } from "@/components/BrandLogotype";
-import { siteConfig, whatsappLink } from "@/config/siteConfig";
+import { siteConfig } from "@/config/siteConfig";
 import { InternalLink } from "@/components/InternalLink";
-import { localeInfo, localizedWhatsApp, microcopy, type Locale } from "@/i18n/translations";
+import { localeInfo, microcopy, type Locale } from "@/i18n/translations";
 import { useLocale } from "@/i18n/useLocale";
 
 function Flag({ locale }: { locale: "br" | "es" | "us" }) {
@@ -23,7 +23,7 @@ function Flag({ locale }: { locale: "br" | "es" | "us" }) {
 }
 
 const locales: Locale[] = ["pt", "es", "en"];
-export function Navbar({ whatsappMessage }: { whatsappMessage?: string } = {}) {
+export function Navbar(_props: { whatsappMessage?: string } = {}) {
   const [location] = useLocation();
   const { locale, slug, copy, pathFor, changeLocale } = useLocale();
   const [open, setOpen] = useState(false);
@@ -51,7 +51,6 @@ export function Navbar({ whatsappMessage }: { whatsappMessage?: string } = {}) {
       {copy.nav[page]}
     </InternalLink>
   ));
-  const message = whatsappMessage || localizedWhatsApp(locale, "default");
   const selector = (mobile = false) => <div className={`flex items-center ${mobile ? "justify-start gap-3 border-t border-[#e2d9ce] py-4" : "gap-1"}`} role="group" aria-label={microcopy[locale].localeSelector}>
     {locales.map((code) => <button key={code} type="button" onClick={() => { changeLocale(code); close(); }} aria-label={localeInfo[code].label} aria-pressed={locale === code}
       className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1.5 text-[9px] font-semibold tracking-wide transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8C735B] ${locale === code ? "bg-[#E8DDD1] text-[#2E241C]" : "text-[#6e6256] hover:bg-[#F3ECE4]"}`}>
@@ -62,13 +61,13 @@ export function Navbar({ whatsappMessage }: { whatsappMessage?: string } = {}) {
     <nav aria-label={copy.navLabel} className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
       <InternalLink href={pathFor("home")} aria-label={`${siteConfig.brandName} — ${copy.nav.home}`} onClick={close} className="shrink-0"><BrandLogotype/></InternalLink>
       <div className="hidden items-center gap-3 lg:flex xl:gap-5">{nav()}</div>
-      <div className="hidden items-center gap-3 lg:flex">{selector()}<a aria-label={copy.whatsappAria} href={whatsappLink(message)} target="_blank" rel="noreferrer" className="text-[#8a6d4b] transition hover:text-[#2E241C]"><MessageCircle size={17} strokeWidth={1.5}/></a><a href="#agendar" onClick={schedule} className="booking-pop inline-flex min-h-11 items-center whitespace-nowrap rounded-sm bg-[#8C735B] px-5 text-[9px] font-semibold uppercase tracking-[.14em] text-[#FAF8F5]">{copy.booking}</a></div>
+      <div className="hidden items-center gap-3 lg:flex">{selector()}<a href="#agendar" onClick={schedule} className="booking-pop inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-sm bg-[#8C735B] px-5 text-[9px] font-semibold uppercase tracking-[.14em] text-[#FAF8F5]"><MessageCircle size={17} strokeWidth={1.5} aria-hidden="true"/>{copy.booking}</a></div>
       <button id="mobile-navigation-toggle" type="button" aria-label={open ? copy.close : copy.openMenu} aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen(v => !v)} className="flex h-11 w-11 shrink-0 items-center justify-center border border-[#e2d9ce] text-[#2E241C] lg:hidden">{open ? <X size={19}/> : <Menu size={19}/>}</button>
     </nav>
     <div id="mobile-navigation" hidden={!open} className="max-h-[calc(100dvh-76px)] overflow-y-auto border-t border-[#e2d9ce] bg-[#faf8f5] px-5 pb-6 lg:hidden">
       <nav aria-label={copy.navLabel} className="flex flex-col">{nav(true)}</nav>
       {selector(true)}
-      <div className="flex gap-3"><a href="#agendar" onClick={schedule} className="booking-pop flex min-h-12 flex-1 items-center justify-center rounded-sm bg-[#8C735B] text-[9px] font-semibold uppercase tracking-[.14em] text-[#FAF8F5]">{copy.booking}</a><a aria-label={copy.whatsappAria} href={whatsappLink(message)} target="_blank" rel="noreferrer" className="flex h-12 w-12 items-center justify-center border border-[#d8cfc3] text-[#8a6d4b]"><MessageCircle size={18}/></a></div>
+      <div className="flex"><a href="#agendar" onClick={schedule} className="booking-pop flex min-h-12 flex-1 items-center justify-center gap-2 rounded-sm bg-[#8C735B] text-[9px] font-semibold uppercase tracking-[.14em] text-[#FAF8F5]"><MessageCircle size={18} aria-hidden="true"/>{copy.booking}</a></div>
     </div>
   </header>;
 }
