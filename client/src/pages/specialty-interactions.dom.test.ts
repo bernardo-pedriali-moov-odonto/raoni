@@ -24,7 +24,9 @@ browser.scrollTo = () => { scrollRequests++; };
 const { render, screen, fireEvent, cleanup, within, act } = await import("@testing-library/react");
 const { Router } = await import("wouter");
 const { memoryLocation } = await import("wouter/memory-location");
-const { default: App } = await import("../App");
+const { PrerenderApp: App } = await import("../entry-prerender");
+const { default: LazyApp } = await import("../App");
+const { pageSlugFromPath } = await import("../lib/pageLoading");
 const { siteConfig } = await import("../config/siteConfig");
 const { translations, implantOptions, localizedWhatsApp, localePath } = await import("../i18n/translations");
 const { pageMetadata } = await import("../config/seo");
@@ -41,6 +43,45 @@ function page(path = "/pt") {
 const lastPath = (route: ReturnType<typeof memoryLocation>) => route.history?.at(-1);
 const contactIn = (container: HTMLElement) => within(container.querySelector<HTMLElement>("#agendar")!);
 const waMessages = (container: HTMLElement) => [...container.querySelectorAll<HTMLAnchorElement>('a[href^="https://wa.me/"]')].map(link => new URL(link.href).searchParams.get("text") ?? "");
+
+test("lazy browser routes load complete pages in all 12 destinations", async () => {
+  for (const locale of ["pt", "es", "en"] as const) {
+    for (const slug of ["home", "clinico-geral", "lentes", "implantes"] as const) {
+      const route = memoryLocation({ path: localePath(locale, slug) });
+      const { container, unmount } = render(createElement(Router, { hook: route.hook }, createElement(LazyApp)));
+      const copy = translations[locale];
+      await screen.findByRole("heading", { level: 1, name: slug === "home" ? copy.home.headline : copy.specialty[slug].headline });
+      assert.equal(container.querySelectorAll("main").length, 1);
+      assert.equal(container.querySelector("#agendar")?.getAttribute("data-page-origin"), slug);
+      assert.equal(document.title, pageMetadata(locale, slug).title);
+      assert.equal(container.querySelector('[role="status"]'), null);
+      unmount();
+    }
+  }
+  for (const path of ["/pt/unknown", "/es/toString", "/in/__proto__", "/missing-page"]) {
+    assert.equal(pageSlugFromPath(path), "home");
+  }
+});
+
+test("lazy navigation keeps mobile menu and language switching functional", async () => {
+  const route = memoryLocation({ path: "/pt", record: true });
+  const { container } = render(createElement(Router, { hook: route.hook }, createElement(LazyApp)));
+  await screen.findByRole("heading", { level: 1, name: translations.pt.home.headline });
+  for (const slug of ["lentes", "implantes", "clinico-geral", "home"] as const) {
+    fireEvent.click(container.querySelector("#mobile-navigation-toggle")!);
+    assert.equal(container.querySelector("#mobile-navigation-toggle")?.getAttribute("aria-expanded"), "true");
+    fireEvent.click(within(container.querySelector<HTMLElement>("#mobile-navigation")!).getByRole("link", { name: translations.pt.nav[slug], exact: true }));
+    await screen.findByRole("heading", { level: 1, name: slug === "home" ? translations.pt.home.headline : translations.pt.specialty[slug].headline });
+    assert.equal(lastPath(route), localePath("pt", slug));
+    assert.equal(container.querySelector("#mobile-navigation-toggle")?.getAttribute("aria-expanded"), "false");
+  }
+  fireEvent.click(container.querySelector("#mobile-navigation-toggle")!);
+  fireEvent.click(within(container.querySelector<HTMLElement>("#mobile-navigation")!).getByRole("button", { name: "English", exact: true }));
+  await screen.findByRole("heading", { level: 1, name: translations.en.home.headline });
+  assert.equal(lastPath(route), "/in");
+  assert.equal(document.documentElement.lang, "en");
+  assert.equal(container.querySelector("#mobile-navigation-toggle")?.getAttribute("aria-expanded"), "false");
+});
 
 test("root, legacy links, unknown paths and trailing slash reach safe localized pages", () => {
   for (const [path, expected] of [["/", "/pt"], ["/lentes", "/pt/lentes"], ["/implantes", "/pt/implantes"], ["/clinico-geral", "/pt/clinico-geral"], ["/missing-page", "/pt"]]) {

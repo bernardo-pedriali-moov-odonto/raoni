@@ -30,6 +30,16 @@ export default defineConfig({
   build: {
     outDir: path.resolve(import.meta.dirname, "dist/public"),
     emptyOutDir: true,
+    manifest: true,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes("/node_modules/")) return;
+          if (/\/(react|react-dom|scheduler)\//.test(id)) return "react-vendor";
+          if (/\/(framer-motion|motion-dom|motion-utils)\//.test(id)) return "motion";
+        },
+      },
+    },
   },
   server: {
     fs: {

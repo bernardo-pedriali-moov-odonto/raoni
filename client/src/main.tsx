@@ -1,5 +1,8 @@
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./index.css";
+import { preloadPage } from "./lib/pageLoading";
 
-createRoot(document.getElementById("root")!).render(<App />);
+preloadPage(window.location.pathname).then(() => {
+  createRoot(document.getElementById("root")!).render(<App />);
+});

@@ -127,6 +127,7 @@ async function buildStaticHostingPackage() {
         ssr: path.resolve("client/src/entry-prerender.tsx"),
         outDir: renderDir,
         emptyOutDir: true,
+        manifest: false,
         rollupOptions: { output: { entryFileNames: "render.mjs" } },
       },
     });

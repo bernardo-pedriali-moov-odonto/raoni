@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Router } from "wouter";
-import App from "../App";
+import { PrerenderApp as App } from "../entry-prerender";
 import { siteConfig } from "../config/siteConfig";
 import { translations, localePath, localizedWhatsApp, type Locale, type PageSlug } from "../i18n/translations";
 

@@ -1,15 +1,16 @@
 import { Switch, Route, useLocation } from "wouter";
-import { useEffect } from "react";
-import { queryClient } from "./lib/queryClient";
-import { QueryClientProvider } from "@tanstack/react-query";
-import { Toaster } from "@/components/ui/toaster";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import HomePage from "./pages/HomePage";
-import ClinicoGeralPage from "./pages/ClinicoGeralPage";
-import LentesPage from "./pages/LentesPage";
-import ImplantesPage from "./pages/ImplantesPage";
+import { Suspense, useEffect, type ComponentType } from "react";
+import { lazyPages, pageSlugFromPath } from "./lib/pageLoading";
 import { siteConfig } from "@/config/siteConfig";
-import { slugFromPath } from "@/i18n/translations";
+import { localeFromPath, type PageSlug } from "@/i18n/translations";
+
+type PageComponents = Record<PageSlug, ComponentType>;
+
+function PageLoading() {
+  const [location] = useLocation();
+  const label = { pt: "Carregando página…", es: "Cargando página…", en: "Loading page…" }[localeFromPath(location)];
+  return <div role="status" className="grid min-h-screen place-items-center bg-background text-foreground">{label}</div>;
+}
 
 function ScrollToTop() {
   const [location] = useLocation();
@@ -25,7 +26,7 @@ function ScrollToTop() {
   return null;
 }
 
-function Router() {
+function Router({ pages }: { pages: PageComponents }) {
   const [location, setLocation] = useLocation();
   useEffect(() => {
     const oldSlug = location.replace(/\/$/, "").split("/").filter(Boolean).at(-1);
@@ -36,8 +37,9 @@ function Router() {
   }, [location, setLocation]);
 
   const [current] = useLocation();
-  const slug = slugFromPath(current);
-  const Page = slug === "clinico-geral" ? ClinicoGeralPage : slug === "lentes" ? LentesPage : slug === "implantes" ? ImplantesPage : HomePage;
+  const slug = pageSlugFromPath(current);
+  const Page = pages[slug];
+  const HomePage = pages.home;
   return (
     <Switch>
       <Route path="/pt"><HomePage /></Route>
@@ -51,7 +53,7 @@ function Router() {
   );
 }
 
-function App() {
+function App({ pages = lazyPages }: { pages?: PageComponents }) {
   useEffect(() => {
     const id = siteConfig.gtmId;
     if (!id || !/^GTM-[A-Z0-9]+$/.test(id) || document.getElementById("raoni-gtm-loader")) return;
@@ -66,13 +68,10 @@ function App() {
     return () => script.remove();
   }, []);
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <ScrollToTop />
-        <Router />
-      </TooltipProvider>
-    </QueryClientProvider>
+    <Suspense fallback={<PageLoading />}>
+      <ScrollToTop />
+      <Router pages={pages} />
+    </Suspense>
   );
 }
 

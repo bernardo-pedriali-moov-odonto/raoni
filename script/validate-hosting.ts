@@ -8,6 +8,7 @@ import { Window } from "happy-dom";
 import { pageMetadata, publicSiteOrigin } from "../client/src/config/seo";
 import { hostingRoutes } from "./hosting-seo";
 import { clinicSchema, clinicSchemaId } from "../client/src/config/clinicSchema";
+import { localePath } from "../client/src/i18n/translations";
 
 const execFileAsync = promisify(execFile);
 
@@ -84,6 +85,11 @@ export async function validateHostingPackage(directory: string, archive: string)
     assert.equal(document.querySelector('link[rel="canonical"]')?.getAttribute("href"), metadata.canonical);
     assert.equal(document.querySelectorAll('link[rel="alternate"][hreflang]').length, 4);
     assert.equal(document.querySelectorAll("h1").length, 1, `${route.path}: conteúdo não foi pré-renderizado.`);
+    assert.ok(!pageHtml.includes("<!--$!-->") && !pageHtml.includes("<!--$?-->"), `${route.path}: exportação contém uma página suspensa em vez do conteúdo completo.`);
+    assert.ok(pageHtml.includes("<noscript><style>#root [style] { opacity: 1 !important; transform: none !important; }</style></noscript>"), `${route.path}: animações escondem conteúdo sem JavaScript.`);
+    for (const slug of ["home", "clinico-geral", "lentes", "implantes"] as const) {
+      assert.ok(document.querySelector(`nav a[href="${localePath(route.locale, slug)}"]`), `${route.path}: navegação sem JavaScript ausente para ${slug}.`);
+    }
     assert.equal(document.querySelector("h1")?.textContent?.replace(/\s+/g, " ").trim(), metadata.headline);
     assert.ok(document.querySelector('#root main a[href^="https://wa.me/"]'), `${route.path}: contato ausente do HTML.`);
     assert.ok(!document.querySelector('meta[name="robots"][content*="noindex"]'));

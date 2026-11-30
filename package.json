@@ -8,6 +8,7 @@
     "build": "tsx script/build.ts",
     "build:hosting": "tsx script/build-hosting.ts",
     "verify:hosting": "tsx script/validate-hosting.ts",
+    "measure:hosting": "tsx script/measure-hosting.ts",
     "start": "NODE_ENV=production node dist/index.cjs",
     "check": "tsc",
     "test:seo": "tsx --test script/clinic-schema.test.ts",
