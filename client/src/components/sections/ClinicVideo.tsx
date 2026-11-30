@@ -7,7 +7,7 @@ import { useLocale } from "@/i18n/useLocale";
 import { microcopy } from "@/i18n/translations";
 
 const sources = ["/images/clinica-recepcao.jpg", "/images/clinica-planejamento.jpg", "/images/clinica-balcao.jpg", "/images/clinica-consultorio.jpg", siteConfig.clinicGalleryFifthPhoto];
-export function ClinicVideo() {
+export function ClinicVideo({ variant }: { variant?: "home" } = {}) {
   const { copy, locale } = useLocale();
   const labels = microcopy[locale];
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -19,7 +19,7 @@ export function ClinicVideo() {
     const key = (event: KeyboardEvent) => { if (event.key === "ArrowLeft") changeImage(-1); if (event.key === "ArrowRight") changeImage(1); };
     window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key);
   }, [activeIndex]);
-  return <section id="clinic" data-nav-theme="light" className="overflow-hidden bg-[#F3ECE4] py-20 md:py-28">
+  return <section id="clinic" data-nav-theme="light" className={`overflow-hidden ${variant === "home" ? "bg-[#EEE3D8]" : "bg-[#F3ECE4]"} py-20 md:py-28`}>
     <div className="mx-auto max-w-7xl px-5 md:px-10">
       <div className="mb-10 grid gap-7 lg:grid-cols-[1.1fr_.7fr] lg:items-end">
         <FadeIn><span className="editorial-label">{copy.gallery.eyebrow}</span><h2 className="section-title mt-5 text-[#2E241C]">{copy.gallery.title}</h2></FadeIn>

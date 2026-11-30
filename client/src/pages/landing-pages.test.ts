@@ -22,7 +22,7 @@ for (const locale of locales) {
       assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
       assert.equal((html.match(/<main\b/g) ?? []).length, 1);
       assert.equal(plain(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? ""), expected.headline);
-      assert.ok(html.includes(escape(expected.subheadline)));
+      if (slug !== "home") assert.ok(html.includes(escape(expected.subheadline)));
       const nav = html.match(/<nav\b[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? "";
       for (const page of pages) assert.ok(nav.includes(`href="${localePath(locale, page)}"`));
       assert.equal((nav.match(/aria-current="page"/g) ?? []).length, 1);
@@ -66,17 +66,16 @@ test("the eight procedures are the second Home section with localized destinatio
   }
 });
 
-test("Home stories are four clearly illustrative placeholders, never verified testimonials", () => {
+test("Home Hero contains only the original static image without stories or controls", () => {
   for (const locale of locales) {
-    const copy = translations[locale];
-    assert.equal(copy.home.cases.length, 4);
-    for (const story of copy.home.cases) {
-      assert.ok(story.tag && story.title && story.quote && story.attribution);
-    }
     const html = render(localePath(locale, "home"));
-    assert.ok(html.includes(escape(copy.home.illustrative)));
-    assert.ok(html.includes(escape(copy.home.drag)));
-    assert.ok(html.includes(escape(copy.home.cases[0].title)));
+    const hero = html.match(/<section id="hero"[\s\S]*?<\/section>/)?.[0] ?? "";
+    assert.equal((hero.match(/<img\b/g) ?? []).length, 1);
+    assert.ok(hero.includes('src="/images/clinica-planejamento.jpg"'));
+    assert.ok(!/<(?:button|a|h[1-6]|p|article)\b/.test(hero));
+    assert.equal(plain(hero), "");
+    assert.ok(!hero.includes("hero-story"));
+    assert.ok(!html.includes(escape(translations[locale].home.illustrative)));
   }
 });
 
@@ -90,15 +89,15 @@ test("institutional clinic gallery retains its five-photo marquee instead of the
   assert.ok(!gallery.includes("data-clinic-featured-photo"));
 });
 
-test("featured photo and faded side previews belong to the Home Hero only", () => {
-  const html = render("/pt");
-  const hero = html.match(/<section id="hero"[\s\S]*?<\/section>/)?.[0] ?? "";
-  const clinic = html.match(/<section id="clinic"[\s\S]*?<\/section>/)?.[0] ?? "";
-  assert.ok(hero.includes("hero-story-preview--previous"));
-  assert.ok(hero.includes("hero-story-preview--next"));
-  assert.ok(hero.includes("hero-story-photo"));
-  assert.ok(hero.includes(translations.pt.home.cases[0].title));
-  assert.ok(!clinic.includes("hero-story-preview"));
+test("clinic gallery is the third Home section before Experience in every locale", () => {
+  for (const locale of locales) {
+    const html = render(localePath(locale, "home"));
+    const sections = [...html.matchAll(/<section\b[^>]*>/g)].map(match => match[0]);
+    assert.ok(sections[0]?.includes('id="hero"'));
+    assert.ok(sections[1]?.includes('id="treatments"'));
+    assert.ok(sections[2]?.includes('id="clinic"'));
+    assert.ok(!sections[2]?.includes("hero-story"));
+  }
 });
 
 test("requested Portuguese copy and clinician information are exact", () => {

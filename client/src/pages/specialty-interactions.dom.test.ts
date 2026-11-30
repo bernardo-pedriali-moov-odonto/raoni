@@ -182,47 +182,17 @@ test("switching languages cannot leak previously selected Portuguese triage text
   assert.ok(waMessages(container).every(message => message.startsWith("Hello")));
 });
 
-test("Home story carousel supports previous, next, indicators, keyboard and mouse/touch drag", () => {
-  const { container } = page("/pt");
-  const region = container.querySelector<HTMLElement>('[aria-roledescription="carrossel"]')!;
-  assert.ok(region);
-  const check = (index: number) => assert.ok(region.textContent?.includes(translations.pt.home.cases[index].title));
-  check(0);
-  fireEvent.keyDown(region, { key: "ArrowRight" }); check(1);
-  fireEvent.keyDown(region, { key: "ArrowLeft" }); check(0);
-  const next = within(region).getByRole("button", { name: "Próximo relato" });
-  fireEvent.click(next); check(1);
-  fireEvent.click(within(region).getByRole("button", { name: "Relato anterior" })); check(0);
-  const indicators = region.querySelectorAll<HTMLButtonElement>('[aria-pressed]');
-  fireEvent.click(indicators[3]); check(3);
-  const pointer = (type: string, pointerType: string, clientX: number) => {
-    const event = new browser.Event(type, { bubbles: true });
-    Object.defineProperties(event, { pointerType: { value: pointerType }, pointerId: { value: 1 }, clientX: { value: clientX } });
-    fireEvent(region, event);
-  };
-  pointer("pointerdown", "mouse", 300); pointer("pointerup", "mouse", 180); check(0);
-  pointer("pointerdown", "touch", 100); pointer("pointerup", "touch", 220); check(3);
-});
-
-test("Hero side previews change stories and the featured image opens an independent lightbox", () => {
+test("Home Hero stays static after click and keyboard and has no interactive controls", () => {
   const { container } = page("/pt");
   const hero = container.querySelector<HTMLElement>("#hero")!;
-  const featured = hero.querySelector<HTMLButtonElement>(".hero-story-photo")!;
-  const previewPrevious = hero.querySelector<HTMLButtonElement>(".hero-story-preview--previous")!;
-  const previewNext = hero.querySelector<HTMLButtonElement>(".hero-story-preview--next")!;
-  const check = (index: number) => assert.ok(hero.querySelector("article")?.textContent?.includes(translations.pt.home.cases[index].title));
-  fireEvent.click(previewPrevious); check(3);
-  fireEvent.click(previewNext); check(0);
-  assert.equal(screen.queryByRole("dialog"), null);
-  fireEvent.click(featured);
-  const dialog = screen.getByRole("dialog");
-  assert.ok(dialog.querySelector('img[src="/images/clinica-planejamento.jpg"]'));
-  fireEvent.click(within(dialog).getByRole("button", { name: translations.pt.gallery.prev }));
-  assert.ok(dialog.querySelector('img[src="/images/clinica-recepcao.jpg"]'));
-  fireEvent.keyDown(dialog, { key: "ArrowRight" });
-  assert.ok(dialog.querySelector('img[src="/images/clinica-planejamento.jpg"]'));
-  check(0);
-  fireEvent.click(within(dialog).getByRole("button", { name: translations.pt.gallery.close }));
+  const image = within(hero).getByRole("img");
+  assert.equal(image.getAttribute("src"), "/images/clinica-planejamento.jpg");
+  assert.ok(image.getAttribute("alt")?.includes("planejamento"));
+  assert.equal(hero.textContent, "");
+  assert.equal(hero.querySelector("button, a, [tabindex], [aria-roledescription]"), null);
+  fireEvent.click(image);
+  fireEvent.keyDown(hero, { key: "ArrowRight" });
+  assert.equal(image.getAttribute("src"), "/images/clinica-planejamento.jpg");
   assert.equal(screen.queryByRole("dialog"), null);
   assert.ok(container.querySelector("#clinic .clinic-gallery-marquee"));
 });
