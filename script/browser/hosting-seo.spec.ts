@@ -55,7 +55,7 @@ test.describe("exported HTML before JavaScript", () => {
   }
 });
 
-test("clinic node and identity survive route/language changes and back/forward", async ({ page }) => {
+test("clinic node and identity survive route/language changes and back/forward", async ({ page, isMobile }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
 
@@ -95,12 +95,53 @@ test("clinic node and identity survive route/language changes and back/forward",
   // that tree before clicking, so a slow startup cannot drop the first click.
   await expect.poll(() => exportedRootChild!.evaluate(node => node.isConnected)).toBe(false);
 
+  const toggle = page.locator("#mobile-navigation-toggle");
+  const mobileMenu = page.locator("#mobile-navigation");
+  const controls = isMobile ? mobileMenu : page.locator("header");
+  const activate = async (target: ReturnType<Page["locator"]>) => {
+    // Do not force events: real touch hit-testing must catch layout regressions.
+    if (isMobile) await target.tap();
+    else await target.click();
+  };
+  async function expectClosedMenu() {
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(mobileMenu).toBeHidden();
+    await expect.poll(() => mobileMenu.evaluate(menu => menu.contains(document.activeElement))).toBe(false);
+  }
+  async function openMenu() {
+    if (!isMobile) return;
+    await expectClosedMenu();
+    await expect(toggle).toBeVisible();
+    await expect(toggle).toHaveAttribute("aria-controls", "mobile-navigation");
+    await activate(toggle);
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect(mobileMenu).toBeVisible();
+    await expect(mobileMenu.locator("nav").getByRole("link")).toHaveCount(4);
+  }
+
   async function verify(prefix: string, slug: string) {
     await expectMetadata(page, prefix, slug);
+    if (isMobile) {
+      await expectClosedMenu();
+      await openMenu();
+    }
     // The selected control proves React has activated the current route.
     const label = languages.find(language => language.prefix === prefix)!.label;
-    await expect(page.locator("header").getByRole("button", { name: label, exact: true })
+    await expect(controls.getByRole("button", { name: label, exact: true })
       .filter({ visible: true })).toHaveAttribute("aria-pressed", "true");
+    if (isMobile) {
+      const current = mobileMenu.locator('a[aria-current="page"]');
+      await expect(current).toHaveCount(1);
+      await expect(current).toHaveAttribute("href", `/${prefix}${slug}`);
+      // A disclosure is not a modal: Tab enters its links; Escape closes it
+      // from within and returns focus to the (still visible) toggle.
+      await toggle.focus();
+      await page.keyboard.press("Tab");
+      await expect(mobileMenu.getByRole("link").first()).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expectClosedMenu();
+      await expect(toggle).toBeFocused();
+    }
     expect(await original!.evaluate(node => node === document.getElementById("raoni-business-schema"))).toBe(true);
     expect(JSON.parse(await original!.textContent() ?? "")).toEqual(originalJson);
     expect(await violations.jsonValue()).toEqual([]);
@@ -112,29 +153,35 @@ test("clinic node and identity survive route/language changes and back/forward",
   let prefix = "pt";
   for (const slug of slugs) {
     if (slug) {
-      await page.locator(`header a[href="/${prefix}${slug}"]:visible`).click();
+      await openMenu();
+      await activate(controls.locator(`a[href="/${prefix}${slug}"]:visible`));
       await verify(prefix, slug);
       history.push({ prefix, slug });
     }
     // Every page visits all three languages, including returning to PT.
     for (const language of languages.filter(language => language.prefix !== prefix)) {
-      await page.locator("header").getByRole("button", { name: language.label, exact: true })
-        .filter({ visible: true }).click();
+      await openMenu();
+      await activate(controls.getByRole("button", { name: language.label, exact: true })
+        .filter({ visible: true }));
       prefix = language.prefix;
       await verify(prefix, slug);
       history.push({ prefix, slug });
     }
   }
   // Return through an actual Home tab, not page.goto or history.pushState.
-  await page.locator(`header a[href="/${prefix}"]:visible`).last().click();
+  await openMenu();
+  await activate(controls.locator(`a[href="/${prefix}"]:visible`).last());
   await verify(prefix, "");
   history.push({ prefix, slug: "" });
 
   for (const target of history.slice(0, -1).reverse()) {
+    // History changes must also close an already-open mobile menu.
+    await openMenu();
     await page.goBack();
     await verify(target.prefix, target.slug);
   }
   for (const target of history.slice(1)) {
+    await openMenu();
     await page.goForward();
     await verify(target.prefix, target.slug);
   }
