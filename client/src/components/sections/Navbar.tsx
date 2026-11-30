@@ -10,7 +10,16 @@ import { useLocale } from "@/i18n/useLocale";
 function Flag({ locale }: { locale: "br" | "es" | "us" }) {
   if (locale === "br") return <svg viewBox="0 0 24 16" className="h-full w-full" aria-hidden="true"><rect width="24" height="16" fill="#198754"/><path d="m12 2 9 6-9 6-9-6z" fill="#f5d547"/><circle cx="12" cy="8" r="3" fill="#2356a5"/><path d="M9.5 7.7c1.8-.6 3.6-.4 5.2.5" fill="none" stroke="#fff" strokeWidth=".45"/></svg>;
   if (locale === "es") return <svg viewBox="0 0 24 16" className="h-full w-full" aria-hidden="true"><rect width="24" height="16" fill="#c82434"/><rect y="4" width="24" height="8" fill="#f5c548"/></svg>;
-  return <svg viewBox="0 0 24 16" className="h-full w-full" aria-hidden="true"><rect width="24" height="16" fill="#f7f5f1"/><path d="M0 0h2l22 14v2h-2L0 2zm22 0h2v2L2 16H0v-2z" fill="#c83d45"/><path d="M10 0h4v16h-4zM0 6h24v4H0z" fill="#315b90"/></svg>;
+  return <svg viewBox="0 0 24 16" className="h-full w-full" aria-hidden="true">
+    <rect width="24" height="16" fill="#fff"/>
+    {Array.from({ length: 7 }, (_, index) => <rect key={index} y={index * 32 / 13} width="24" height={16 / 13} fill="#B22234"/>)}
+    <rect width="10" height={112 / 13} fill="#3C3B6E"/>
+    {Array.from({ length: 9 }, (_, row) =>
+      Array.from({ length: row % 2 === 0 ? 6 : 5 }, (_, column) =>
+        <path key={`${row}-${column}`} d="M0-.43.1-.14.41-.13.17.06.25.36 0 .19-.25.36-.17.06-.41-.13-.1-.14Z" transform={`translate(${row % 2 === 0 ? .85 + column * 1.66 : 1.68 + column * 1.66} ${.55 + row * .94})`} fill="#fff"/>
+      )
+    )}
+  </svg>;
 }
 
 const locales: Locale[] = ["pt", "es", "en"];
