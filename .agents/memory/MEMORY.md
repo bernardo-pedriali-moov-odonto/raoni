@@ -5,3 +5,4 @@
 - [Animações nos testes DOM](dom-animation-testing.md) — Happy DOM exige remover a propriedade animate para usar o driver JS do Framer sem rejeições no encerramento.
 - [Desempenho na prévia](preview-performance.md) — catálogos de ícones podem pesar vários MB no Vite mesmo quando o build de produção elimina ícones não usados.
 - [Atendimento internacional](international-care.md) — o usuário informou atendimento em português, espanhol e inglês para pacientes estrangeiros.
+- [Domínio público definitivo](public-domain.md) — endereço confirmado pelo usuário para o SEO e a exportação estática.

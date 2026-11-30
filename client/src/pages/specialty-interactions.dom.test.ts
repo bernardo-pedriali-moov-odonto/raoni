@@ -27,6 +27,7 @@ const { memoryLocation } = await import("wouter/memory-location");
 const { default: App } = await import("../App");
 const { siteConfig } = await import("../config/siteConfig");
 const { translations, implantOptions, localizedWhatsApp, localePath } = await import("../i18n/translations");
+const { pageMetadata } = await import("../config/seo");
 const { getTriageMessage, getImplantSolutionMessage } = await import("../lib/specialtyInteractions");
 const { BeforeAfterSlider } = await import("../components/specialty/BeforeAfterSlider");
 
@@ -77,6 +78,27 @@ test("navigation switches complete pages and keeps the selected locale", () => {
     assert.equal(container.querySelector("#agendar")?.getAttribute("data-page-origin"), slug);
     assert.equal(container.querySelector("form"), null);
     assert.ok(scrollRequests > before);
+  }
+});
+
+test("SEO metadata follows all 12 routes without duplicate or stale language alternatives", () => {
+  const { route } = page("/pt");
+  for (const locale of ["pt", "es", "en"] as const) {
+    for (const slug of ["home", "clinico-geral", "lentes", "implantes"] as const) {
+      act(() => route.navigate(localePath(locale, slug)));
+      const metadata = pageMetadata(locale, slug);
+      assert.equal(document.documentElement.lang, metadata.language);
+      assert.equal(document.title, metadata.title);
+      assert.equal(document.querySelector('meta[name="description"]')?.getAttribute("content"), metadata.description);
+      assert.equal(document.querySelector('meta[property="og:url"]')?.getAttribute("content"), metadata.canonical);
+      assert.equal(document.querySelector('meta[property="og:locale"]')?.getAttribute("content"), metadata.ogLocale);
+      assert.equal(document.querySelectorAll('link[rel="canonical"]').length, 1);
+      assert.equal(document.querySelector('link[rel="canonical"]')?.getAttribute("href"), metadata.canonical);
+      assert.equal(document.querySelectorAll('link[rel="alternate"][hreflang]').length, 4);
+      for (const alternate of metadata.alternates) {
+        assert.equal(document.querySelector(`link[hreflang="${alternate.language}"]`)?.getAttribute("href"), alternate.href);
+      }
+    }
   }
 });
 
