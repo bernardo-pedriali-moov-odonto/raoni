@@ -12,6 +12,7 @@
     "start": "NODE_ENV=production node dist/index.cjs",
     "check": "tsc",
     "test:seo": "tsx --test script/clinic-schema.test.ts",
+    "test:seo:browser": "playwright test --config playwright.seo.config.ts",
     "test:pages": "tsx --tsconfig tsconfig.test.json --test client/src/pages/landing-pages.test.ts client/src/lib/specialtyInteractions.test.ts",
     "test:specialty-ui": "tsx --tsconfig tsconfig.test.json --test client/src/pages/specialty-interactions.dom.test.ts",
     "db:push": "drizzle-kit push"
@@ -84,6 +85,7 @@
     "zod-validation-error": "^3.4.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@replit/vite-plugin-cartographer": "^0.6.1",
     "@replit/vite-plugin-dev-banner": "^0.1.1",
     "@replit/vite-plugin-runtime-error-modal": "^0.0.3",
