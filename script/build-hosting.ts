@@ -12,9 +12,17 @@ const execFileAsync = promisify(execFile);
 const outputDir = path.resolve("dist/hostinger");
 const archivePath = path.resolve("dist/hostinger.zip");
 
-const apacheRules = `# HTML traduzido por rota, sem exigir JavaScript para buscadores
+const apacheRules = `# Não liste diretórios nem acrescente barras às URLs canônicas.
+Options -Indexes
+<IfModule mod_dir.c>
+  DirectorySlash Off
+</IfModule>
+
+# HTML traduzido por rota, sem exigir JavaScript para buscadores
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  # As rotas são diretórios reais: reescreva antes de mod_dir adicionar "/".
+  RewriteOptions AllowNoSlash
   RewriteRule ^$ /pt [R=301,L]
   RewriteRule ^(clinico-geral|lentes|implantes)/?$ /pt/$1 [R=301,L]
   RewriteRule ^((?:pt|es|in)(?:/(?:clinico-geral|lentes|implantes))?)/$ /$1 [R=301,L]
@@ -49,6 +57,8 @@ INSTALAÇÃO EM HOSTINGER / HOSTGATOR (APACHE OU LITESPEED)
    Envie também as pastas pt/, es/, in/, sitemap.xml e robots.txt.
 4. Se o painel ocultar arquivos iniciados por ponto, ative "mostrar arquivos
    ocultos" e confirme que .htaccess foi enviado.
+   O servidor deve permitir as diretivas .htaccess das categorias FileInfo,
+   Indexes e Options (normalmente AllowOverride All em hospedagem compartilhada).
 5. Abra o domínio e teste as 12 rotas abaixo, inclusive atualizando a página
    diretamente em cada uma delas:
    Português: /pt, /pt/clinico-geral, /pt/lentes, /pt/implantes
@@ -82,6 +92,8 @@ SEO E HTML TRADUZIDO
   sem JavaScript para não esconder conteúdo pré-renderizado.
 - Apache/LiteSpeed com mod_rewrite redireciona raiz, rotas antigas e barras
   finais com HTTP 301. Sem esse módulo, o HTML da raiz encaminha para /pt.
+- O .htaccess desativa a inclusão automática de barras em diretórios e sua
+  listagem, permitindo URLs canônicas sem barra e evitando ciclos de 301.
 - Para mudar de domínio, atualize publicUrl em client/src/config/siteConfig.ts e a imagem OG em
   client/index.html, gere um novo ZIP e substitua todos os arquivos antigos.
 - Após o upload, verifique HTTPS, redirecionamento de www para o domínio acima
