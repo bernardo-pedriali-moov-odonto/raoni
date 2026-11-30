@@ -232,6 +232,8 @@
   .page-hero-title { height: 300px; font-size: clamp(2.45rem, 4.7vw, 4rem); }
   .page-hero-paragraph { min-height: 82px; }
   @media (min-width: 768px) { .page-hero-title { height: 310px; } }
+  #hero .page-hero-title { height: auto; margin-bottom: 24px; }
+  #hero .page-hero-paragraph { min-height: 0; }
 
   @media (prefers-reduced-motion: reduce) {
     .booking-pop:hover, .booking-pop:active { transform: none; box-shadow: none; }

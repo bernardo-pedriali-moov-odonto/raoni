@@ -26,7 +26,7 @@ export function Hero() {
   const onPointerUp = (event: PointerEvent<HTMLElement>) => { if (pointerStart.current === null) return; const delta = event.clientX - pointerStart.current; if (Math.abs(delta) > 42) move(delta < 0 ? 1 : -1); pointerStart.current = null; };
   const current = home.cases[active];
   const visual = caseVisuals[active];
-  return <section id="hero" data-nav-theme="light" className="relative overflow-hidden bg-[#FAF8F5] pt-[108px] md:pt-[116px]">
+  return <section id="hero" data-nav-theme="light" className="relative overflow-hidden bg-[#FAF8F5] pt-[96px] md:pt-[100px]">
     <div aria-hidden="true" className="pointer-events-none absolute -right-48 top-20 h-[560px] w-[560px] rounded-full border border-[#E8DDD1] opacity-55"/>
     <div className="relative mx-auto grid min-h-[660px] max-w-[1280px] items-start gap-10 px-5 pb-12 sm:px-10 lg:grid-cols-[1.08fr_.92fr] lg:gap-12 lg:pb-16">
       <div className="pt-0">
