@@ -1,0 +1,37 @@
+.hero-story-preview {
+  position: relative;
+  isolation: isolate;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.hero-story-preview--previous {
+  mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.35) 35%, rgba(0, 0, 0, 0) 78%);
+  -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.35) 35%, rgba(0, 0, 0, 0) 78%);
+}
+
+.hero-story-preview--next {
+  mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.35) 35%, rgba(0, 0, 0, 0) 78%);
+  -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.35) 35%, rgba(0, 0, 0, 0) 78%);
+}
+
+.hero-story-preview:hover {
+  opacity: 0.92;
+  transform: translateY(-2px);
+}
+
+.hero-story-photo {
+  animation: hero-story-arrive 220ms ease both;
+}
+
+@keyframes hero-story-arrive {
+  from { opacity: 0.68; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-story-preview,
+  .hero-story-photo {
+    animation: none;
+    transition: none;
+  }
+}

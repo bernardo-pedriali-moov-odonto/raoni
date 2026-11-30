@@ -80,15 +80,25 @@ test("Home stories are four clearly illustrative placeholders, never verified te
   }
 });
 
-test("gallery renders a central photo, two previews and two intervening desktop arrows", () => {
-  const html = render("/pt");
-  for (const filename of ["clinica-recepcao.jpg", "clinica-planejamento.jpg", "clinico-atendimento.jpg"]) {
-    assert.ok(html.includes(`/images/${filename}`));
+test("institutional clinic gallery retains its five-photo marquee instead of the Hero design", () => {
+  const gallery = render("/pt").match(/<section id="clinic"[\s\S]*?<\/section>/)?.[0] ?? "";
+  for (const filename of ["clinica-recepcao.jpg", "clinica-planejamento.jpg", "clinica-balcao.jpg", "clinica-consultorio.jpg", "clinico-atendimento.jpg"]) {
+    assert.ok(gallery.includes(`/images/${filename}`));
   }
-  assert.ok(html.includes("data-clinic-featured-photo"));
-  assert.ok(html.includes('data-clinic-preview="previous"'));
-  assert.ok(html.includes('data-clinic-preview="next"'));
-  assert.ok(!html.includes("clinic-gallery-marquee"));
+  assert.ok(gallery.includes("clinic-gallery-marquee"));
+  assert.ok(gallery.includes("clinic-gallery-duplicate"));
+  assert.ok(!gallery.includes("data-clinic-featured-photo"));
+});
+
+test("featured photo and faded side previews belong to the Home Hero only", () => {
+  const html = render("/pt");
+  const hero = html.match(/<section id="hero"[\s\S]*?<\/section>/)?.[0] ?? "";
+  const clinic = html.match(/<section id="clinic"[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.ok(hero.includes("hero-story-preview--previous"));
+  assert.ok(hero.includes("hero-story-preview--next"));
+  assert.ok(hero.includes("hero-story-photo"));
+  assert.ok(hero.includes(translations.pt.home.cases[0].title));
+  assert.ok(!clinic.includes("hero-story-preview"));
 });
 
 test("requested Portuguese copy and clinician information are exact", () => {

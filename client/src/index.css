@@ -208,6 +208,13 @@
     }
   }
 
+  @keyframes clinic-gallery-marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .clinic-gallery-marquee { animation: clinic-gallery-marquee 55s linear infinite; will-change: transform; }
+  .clinic-gallery-track:hover .clinic-gallery-marquee,
+  .clinic-gallery-track:focus-within .clinic-gallery-marquee { animation-play-state: paused; }
   .booking-pop { transition: transform 280ms cubic-bezier(.34,1.56,.64,1), box-shadow 220ms ease, background-color 180ms ease; }
   .booking-pop:hover { transform: translateY(-4px) scale(1.04); box-shadow: 0 12px 28px rgba(74,55,38,.18); }
   .booking-pop:active { transform: translateY(0) scale(.97); }
@@ -222,6 +229,9 @@
 
   @media (prefers-reduced-motion: reduce) {
     .booking-pop:hover, .booking-pop:active { transform: none; box-shadow: none; }
+    .clinic-gallery-marquee { animation: none; }
+    .clinic-gallery-track { overflow-x: auto; }
+    .clinic-gallery-duplicate { display: none; }
   }
 
   @keyframes border-spin {

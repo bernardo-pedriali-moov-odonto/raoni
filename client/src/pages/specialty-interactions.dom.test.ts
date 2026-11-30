@@ -204,6 +204,29 @@ test("Home story carousel supports previous, next, indicators, keyboard and mous
   pointer("pointerdown", "touch", 100); pointer("pointerup", "touch", 220); check(3);
 });
 
+test("Hero side previews change stories and the featured image opens an independent lightbox", () => {
+  const { container } = page("/pt");
+  const hero = container.querySelector<HTMLElement>("#hero")!;
+  const featured = hero.querySelector<HTMLButtonElement>(".hero-story-photo")!;
+  const previewPrevious = hero.querySelector<HTMLButtonElement>(".hero-story-preview--previous")!;
+  const previewNext = hero.querySelector<HTMLButtonElement>(".hero-story-preview--next")!;
+  const check = (index: number) => assert.ok(hero.querySelector("article")?.textContent?.includes(translations.pt.home.cases[index].title));
+  fireEvent.click(previewPrevious); check(3);
+  fireEvent.click(previewNext); check(0);
+  assert.equal(screen.queryByRole("dialog"), null);
+  fireEvent.click(featured);
+  const dialog = screen.getByRole("dialog");
+  assert.ok(dialog.querySelector('img[src="/images/clinica-planejamento.jpg"]'));
+  fireEvent.click(within(dialog).getByRole("button", { name: translations.pt.gallery.prev }));
+  assert.ok(dialog.querySelector('img[src="/images/clinica-recepcao.jpg"]'));
+  fireEvent.keyDown(dialog, { key: "ArrowRight" });
+  assert.ok(dialog.querySelector('img[src="/images/clinica-planejamento.jpg"]'));
+  check(0);
+  fireEvent.click(within(dialog).getByRole("button", { name: translations.pt.gallery.close }));
+  assert.equal(screen.queryByRole("dialog"), null);
+  assert.ok(container.querySelector("#clinic .clinic-gallery-marquee"));
+});
+
 test("journey selects the viewport-center circle without automatically expanding details", async () => {
   const { container } = page("/pt/clinico-geral");
   const circles = [...container.querySelectorAll<HTMLElement>("[data-journey-index] button > span:first-child")];
@@ -242,55 +265,37 @@ test("Street View and map tabs work with keyboard and keep only the active ifram
   assert.ok(contact.getByRole("link", { name: /Google Maps/ }));
 });
 
-test("clinic carousel arrows and previews loop through all five real photos without opening the lightbox", () => {
+test("restored clinic marquee exposes five originals and clickable duplicates", () => {
   const { container } = page("/pt");
-  const gallery = container.querySelector<HTMLElement>("[data-clinic-carousel]")!;
-  const featured = gallery.querySelector<HTMLButtonElement>("[data-clinic-featured-photo]")!;
-  const next = gallery.querySelector<HTMLButtonElement>('[data-clinic-carousel-navigation="next"]')!;
-  const previous = gallery.querySelector<HTMLButtonElement>('[data-clinic-carousel-navigation="previous"]')!;
-  const sources = ["clinica-recepcao.jpg", "clinica-planejamento.jpg", "clinica-balcao.jpg", "clinica-consultorio.jpg", "clinico-atendimento.jpg"];
-  const check = (index: number) => assert.ok(featured.querySelector(`img[src="/images/${sources[index]}"]`));
-  assert.equal(gallery.children.length, 5);
-  check(0);
-  for (let index = 1; index <= 5; index++) { fireEvent.click(next); check(index % 5); }
-  fireEvent.click(previous); check(4);
-  fireEvent.click(gallery.querySelector('[data-clinic-preview="next"]')!); check(0);
-  fireEvent.click(gallery.querySelector('[data-clinic-preview="previous"]')!); check(4);
-  assert.equal(screen.queryByRole("dialog"), null);
-  fireEvent.keyDown(gallery, { key: "ArrowRight" }); check(0);
-  fireEvent.keyDown(document.body, { key: "ArrowRight" }); check(0);
-  const mobileNext = gallery.querySelectorAll('[data-clinic-carousel-navigation="next"]')[0];
-  fireEvent.click(mobileNext); check(1);
-});
-
-test("clinic lightbox opens only on the featured photo and navigates independently", () => {
-  const { container } = page("/pt");
-  const gallery = container.querySelector<HTMLElement>("[data-clinic-carousel]")!;
-  const featured = gallery.querySelector<HTMLButtonElement>("[data-clinic-featured-photo]")!;
-  fireEvent.click(featured);
-  const dialog = screen.getByRole("dialog");
+  const gallery = container.querySelector<HTMLElement>("#clinic")!;
+  const thumbnails = within(gallery).getAllByRole("button", { name: /Ampliar foto:/ });
+  assert.equal(thumbnails.length, 5);
+  assert.ok(gallery.querySelector(".clinic-gallery-marquee"));
+  assert.equal(gallery.querySelector("[data-clinic-carousel]"), null);
+  fireEvent.click(thumbnails[0]);
+  let dialog = screen.getByRole("dialog");
+  assert.ok(dialog.querySelector('img[src="/images/clinica-recepcao.jpg"]'));
   fireEvent.click(within(dialog).getByRole("button", { name: translations.pt.gallery.prev }));
   assert.ok(dialog.querySelector('img[src="/images/clinico-atendimento.jpg"]'));
-  fireEvent.keyDown(dialog, { key: "ArrowRight" });
+  fireEvent.click(within(dialog).getByRole("button", { name: translations.pt.gallery.close }));
+  fireEvent.click(gallery.querySelector(".clinic-gallery-duplicate")!.firstElementChild!);
+  dialog = screen.getByRole("dialog");
   assert.ok(dialog.querySelector('img[src="/images/clinica-recepcao.jpg"]'));
-  fireEvent.keyDown(dialog, { key: "ArrowRight" });
-  assert.ok(dialog.querySelector('img[src="/images/clinica-planejamento.jpg"]'));
-  assert.ok(featured.querySelector('img[src="/images/clinica-recepcao.jpg"]'));
   fireEvent.click(within(dialog).getByRole("button", { name: translations.pt.gallery.close }));
   assert.equal(screen.queryByRole("dialog"), null);
 });
 
-test("clinic gallery text and controls stay Portuguese on every language route as requested", () => {
-  for (const path of ["/pt", "/es/lentes", "/in/implantes"]) {
-    const { container, unmount } = page(path);
+test("restored institutional gallery follows the page language", () => {
+  for (const locale of ["pt", "es", "en"] as const) {
+    const { container, unmount } = page(localePath(locale, "home"));
+    const copy = translations[locale].gallery;
     const section = container.querySelector<HTMLElement>("#clinic")!;
-    assert.ok(section.textContent?.includes(translations.pt.gallery.title));
-    const featured = within(section).getByRole("button", { name: "Ampliar foto: Recepção" });
-    fireEvent.click(featured);
+    assert.ok(section.textContent?.includes(copy.title));
+    fireEvent.click(within(section).getAllByRole("button", { name: new RegExp(`^${copy.enlarge}:`) })[0]);
     const dialog = screen.getByRole("dialog");
-    assert.ok(within(dialog).getByRole("button", { name: "Foto anterior" }));
-    assert.ok(within(dialog).getByRole("button", { name: "Próxima foto" }));
-    fireEvent.click(within(dialog).getByRole("button", { name: "Fechar galeria" }));
+    assert.ok(within(dialog).getByRole("button", { name: copy.prev }));
+    assert.ok(within(dialog).getByRole("button", { name: copy.next }));
+    fireEvent.click(within(dialog).getByRole("button", { name: copy.close }));
     unmount();
   }
 });
