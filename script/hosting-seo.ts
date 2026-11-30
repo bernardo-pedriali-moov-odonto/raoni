@@ -1,5 +1,6 @@
 import { pageMetadata, publicSiteOrigin, seoLocales, seoPages } from "../client/src/config/seo";
 import { localePath, type Locale, type PageSlug } from "../client/src/i18n/translations";
+import { clinicSchemaId, clinicSchemaJson } from "../client/src/config/clinicSchema";
 
 export const escapeHtml = (value: string) => value
   .replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("'", "&#x27;")
@@ -23,6 +24,7 @@ export function localizedHtml(template: string, locale: Locale, slug: PageSlug, 
     `<link rel="canonical" href="${metadata.canonical}" />`,
     ...metadata.alternates.map(link => `<link rel="alternate" hreflang="${link.language}" href="${link.href}" />`),
     `<meta property="og:url" content="${metadata.canonical}" />`,
+    `<script id="${clinicSchemaId}" type="application/ld+json">${clinicSchemaJson()}</script>`,
     "</head>",
   ].join("\n    "));
 }

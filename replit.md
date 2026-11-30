@@ -37,6 +37,8 @@ The three specialty pages share peripheral clinic gallery, direct-contact/Street
 
 ## Languages and static hosting
 
+Clinic JSON-LD is generated centrally in `client/src/config/clinicSchema.ts` from confirmed `siteConfig` fields, including `publicUrl` and service languages. The static export embeds one script in every HTML head; client metadata updates reuse it across routes. Do not include pending responsible-dentist details, placeholder hours, ratings or credentials. `npm run test:seo` covers schema safety and validation; `verify:hosting` checks the schema in the delivered HTMLs.
+
 Public routes use `/pt`, `/es`, and `/in`, each with Home plus `/clinico-geral`, `/lentes`, and `/implantes`. English deliberately uses the URL prefix `/in` while its language code/selector label is EN. `/` and legacy unprefixed specialty links redirect to Portuguese. Language switching must keep the current specialty; all visible text, accessibility labels, metadata and WhatsApp messages must follow the language rather than only translating navigation. Dictionary content lives in `client/src/i18n/translations.ts`.
 
 `npm run build:hosting` produces `dist/hostinger.zip` for extraction directly into the domain's public root. It includes `.htaccess` for Apache/LiteSpeed SPA fallback, favicon R, images, CSS/JS and `LEIA-ME.txt` with all 12 routes and Nginx fallback guidance. `npm run verify:hosting` checks the actual export, HTML resources, ZIP integrity and installation guide. Do not include server code, environment files, database credentials or development sources in the static ZIP.

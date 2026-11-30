@@ -75,12 +75,14 @@ SEO E HTML TRADUZIDO
 - O idioma inglês usa hreflang en e URL /in; x-default aponta para a versão PT
   da mesma página. Os endereços canônicos não terminam em barra.
 - sitemap.xml lista somente as 12 rotas canônicas; robots.txt informa o sitemap.
+- Todas as páginas incluem um único JSON-LD da clínica no HTML, com endereço,
+  contato, URL pública e idiomas de atendimento, sem dados profissionais pendentes.
 - JavaScript ativa menus, abas e demais interações; sem ele o texto inicial,
   navegação e links de contato continuam disponíveis. Animações são desativadas
   sem JavaScript para não esconder conteúdo pré-renderizado.
 - Apache/LiteSpeed com mod_rewrite redireciona raiz, rotas antigas e barras
   finais com HTTP 301. Sem esse módulo, o HTML da raiz encaminha para /pt.
-- Para mudar de domínio, atualize client/src/config/seo.ts e a imagem OG em
+- Para mudar de domínio, atualize publicUrl em client/src/config/siteConfig.ts e a imagem OG em
   client/index.html, gere um novo ZIP e substitua todos os arquivos antigos.
 - Após o upload, verifique HTTPS, redirecionamento de www para o domínio acima
   no painel da hospedagem e envie o sitemap ao Google Search Console.

@@ -1,7 +1,8 @@
 import { localePath, translations, type Locale, type PageSlug } from "../i18n/translations";
+import { siteConfig } from "./siteConfig";
 
 // Confirmed by the clinic for the static Hostinger/HostGator export.
-export const publicSiteOrigin = "https://raoniodontologiaestetica.com.br";
+export const publicSiteOrigin = siteConfig.publicUrl;
 export const seoLocales: Locale[] = ["pt", "es", "en"];
 export const seoPages: PageSlug[] = ["home", "clinico-geral", "lentes", "implantes"];
 

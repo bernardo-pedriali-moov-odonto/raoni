@@ -7,8 +7,19 @@ import { pathToFileURL } from "node:url";
 import { Window } from "happy-dom";
 import { pageMetadata, publicSiteOrigin } from "../client/src/config/seo";
 import { hostingRoutes } from "./hosting-seo";
+import { clinicSchema, clinicSchemaId } from "../client/src/config/clinicSchema";
 
 const execFileAsync = promisify(execFile);
+
+/** Parse inert HTML: the schema must exist before any browser JavaScript runs. */
+export function validateClinicSchema(document: Document, label: string) {
+  const scripts = document.querySelectorAll('script[type="application/ld+json"]');
+  assert.equal(scripts.length, 1, `${label}: deve haver exatamente um JSON-LD da clínica.`);
+  assert.equal(scripts[0].id, clinicSchemaId, `${label}: identificador do JSON-LD incorreto.`);
+  assert.equal(scripts[0].parentElement, document.head, `${label}: JSON-LD ausente do head.`);
+  const schema = JSON.parse(scripts[0].textContent ?? "");
+  assert.deepEqual(schema, clinicSchema(), `${label}: JSON-LD diverge dos dados confirmados ou contém campos não autorizados.`);
+}
 
 async function collectFiles(directory: string, prefix = ""): Promise<string[]> {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -30,6 +41,10 @@ export async function validateHostingPackage(directory: string, archive: string)
   const html = await readFile(path.join(directory, "index.html"), "utf8");
   assert.ok(!html.includes("/src/main.tsx"), "O HTML ainda aponta para o código de desenvolvimento.");
   assert.ok(!html.includes("/@vite/client"), "O cliente de desenvolvimento do Vite não deve ser distribuído.");
+  const rootBrowser = new Window();
+  rootBrowser.document.write(html);
+  validateClinicSchema(rootBrowser.document as unknown as Document, "/");
+  await rootBrowser.happyDOM.close();
   // Body images can intentionally use the site's missing-photo placeholders.
   // Verify build resources in the head, not optional clinic image candidates.
   const head = html.match(/<head>[\s\S]*?<\/head>/)?.[0] ?? "";
@@ -57,6 +72,7 @@ export async function validateHostingPackage(directory: string, archive: string)
     const browser = new Window();
     browser.document.write(pageHtml);
     const document = browser.document;
+    validateClinicSchema(document as unknown as Document, route.path);
     assert.equal(document.documentElement.lang, metadata.language, `${route.path}: idioma do HTML incorreto.`);
     assert.equal(document.title, metadata.title);
     assert.equal(document.querySelector('meta[name="description"]')?.getAttribute("content"), metadata.description);
@@ -104,7 +120,7 @@ export async function validateHostingPackage(directory: string, archive: string)
     assert.ok(entries.includes(file), `Arquivo ausente do ZIP ou dentro de pasta extra: ${file}`);
   }
   await execFileAsync("unzip", ["-t", archive]);
-  console.log(`Pacote validado: ${files.length} arquivos, 12 páginas pré-renderizadas, canonical/hreflang recíprocos, sitemap e ZIP íntegro.`);
+  console.log(`Pacote validado: ${files.length} arquivos, 12 páginas pré-renderizadas, JSON-LD da clínica, canonical/hreflang recíprocos, sitemap e ZIP íntegro.`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {

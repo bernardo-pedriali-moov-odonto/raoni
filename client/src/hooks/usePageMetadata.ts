@@ -1,11 +1,13 @@
 import { useEffect } from "react";
 import { useLocale } from "@/i18n/useLocale";
 import { pageMetadata, publicSiteOrigin } from "@/config/seo";
+import { syncClinicSchema } from "@/config/clinicSchema";
 
 export function usePageMetadata(title: string, description: string) {
   const { copy, locale, slug } = useLocale();
   useEffect(() => {
     const metadata = pageMetadata(locale, slug);
+    syncClinicSchema(document);
     document.documentElement.lang = copy.language;
     document.title = title;
     const setMeta = (attribute: "name" | "property", key: string, content: string) => {

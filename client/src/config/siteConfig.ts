@@ -1,5 +1,7 @@
 export const siteConfig = {
   brandName: "Raoni Odontologia Estética",
+  publicUrl: "https://raoniodontologiaestetica.com.br",
+  availableLanguages: ["pt-BR", "es", "en"],
   whatsappNumber: "5511995305792",
   whatsappDisplay: "(11) 99530-5792",
   instagramUrl: "https://www.instagram.com/raoniodontologiaestetica",
@@ -8,6 +10,9 @@ export const siteConfig = {
     street: "Alameda Grajaú, 614 — Sala 411",
     neighborhood: "Alphaville Industrial",
     cityState: "Barueri - SP",
+    city: "Barueri",
+    region: "SP",
+    country: "BR",
     zipCode: "06454-050",
     reference: "Em frente ao Shopping Iguatemi Alphaville",
     full: "Alameda Grajaú, 614, Sala 411 — Alphaville Industrial, Barueri - SP, 06454-050",
