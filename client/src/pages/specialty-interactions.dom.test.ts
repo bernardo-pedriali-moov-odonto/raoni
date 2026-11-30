@@ -27,7 +27,7 @@ const { memoryLocation } = await import("wouter/memory-location");
 const { PrerenderApp: App } = await import("../entry-prerender");
 const { default: LazyApp } = await import("../App");
 const { pageSlugFromPath } = await import("../lib/pageLoading");
-const { siteConfig } = await import("../config/siteConfig");
+const { siteConfig, whatsappLink } = await import("../config/siteConfig");
 const { translations, implantOptions, localizedWhatsApp, localePath } = await import("../i18n/translations");
 const { pageMetadata } = await import("../config/seo");
 const { getTriageMessage, getImplantSolutionMessage } = await import("../lib/specialtyInteractions");
@@ -191,7 +191,7 @@ test("Home Hero retains visible copy and working action links while its photo st
   const heading = within(hero).getByRole("heading", { level: 1, name: translations.pt.home.headline });
   assert.ok(!heading.classList.contains("sr-only"));
   assert.ok(hero.textContent?.includes(translations.pt.home.subheadline));
-  assert.equal(within(hero).getByRole("link", { name: translations.pt.home.appointment }).getAttribute("href"), "#agendar");
+  assert.equal(within(hero).getByRole("link", { name: translations.pt.home.appointment }).getAttribute("href"), whatsappLink(localizedWhatsApp("pt", "default")));
   assert.equal(within(hero).getByRole("link", { name: translations.pt.home.explore }).getAttribute("href"), "#treatments");
   assert.ok(container.querySelector("#agendar"));
   assert.ok(container.querySelector("#treatments"));

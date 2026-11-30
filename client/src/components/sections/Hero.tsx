@@ -1,5 +1,6 @@
 import { useLocale } from "@/i18n/useLocale";
-import { microcopy } from "@/i18n/translations";
+import { localizedWhatsApp, microcopy } from "@/i18n/translations";
+import { whatsappLink } from "@/config/siteConfig";
 import { PageHeroText } from "@/components/sections/PageHeroText";
 
 export function Hero() {
@@ -8,15 +9,15 @@ export function Hero() {
   const { home } = copy;
 
   return (
-    <section id="hero" data-nav-theme="light" className="relative overflow-hidden bg-[#FAF8F5] pt-[96px] md:pt-[100px]">
+    <section id="hero" data-nav-theme="light" className="relative overflow-hidden bg-[#FAF8F5] pt-[88px] md:pt-[96px]">
       <div aria-hidden="true" className="pointer-events-none absolute -right-48 top-20 h-[560px] w-[560px] rounded-full border border-[#E8DDD1] opacity-55" />
-      <div className="relative mx-auto grid max-w-[1280px] items-center gap-8 px-5 pb-7 sm:px-10 md:gap-10 lg:grid-cols-[1.08fr_.92fr] lg:gap-12 lg:pb-8">
+      <div className="relative mx-auto grid max-w-[1280px] items-start gap-6 px-5 pb-5 sm:px-10 md:gap-8 lg:grid-cols-[1.08fr_.92fr] lg:gap-10 lg:pb-6">
         <div className="pt-0">
           <PageHeroText
             eyebrow={home.eyebrow}
             title={home.headline}
             description={home.subheadline}
-            primary={{ href: "#agendar", label: home.appointment }}
+            primary={{ href: whatsappLink(localizedWhatsApp(locale, "default")), label: home.appointment, external: true }}
             secondary={{ href: "#treatments", label: home.explore }}
           >
             <p className="mt-4 text-[10px] leading-relaxed text-[#6E5D4E]">{copy.privateCare}</p>

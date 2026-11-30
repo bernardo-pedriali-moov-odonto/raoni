@@ -10,7 +10,7 @@ Preserve the existing sophisticated visual language and Home font families when 
 
 - React 18, TypeScript, Vite, Tailwind CSS, Framer Motion, Lucide.
 - Wouter routing: Home `/`, `/clinico-geral`, `/lentes`, `/implantes`, with safe fallback to Home and route-aware scrolling.
-- Each route has its own page entry (`HomePage`, `ClinicoGeralPage`, `LentesPage`, `ImplantesPage`). The three specialties have distinct page compositions and never render Home. The header exposes four direct tabs with active-page styling; its CTA scrolls to the current page's `#agendar` direct-contact card. The old `#contact` anchor remains compatible.
+- Each route has its own page entry (`HomePage`, `ClinicoGeralPage`, `LentesPage`, `ImplantesPage`). The three specialties have distinct page compositions and never render Home. The header exposes four direct tabs with active-page styling; its booking CTA opens contextual WhatsApp directly for the current page. The `#agendar` direct-contact card and old `#contact` anchor remain available.
 - Existing DM Sans body/headings, Cormorant Garamond editorial accents and Libre Baskerville serif utilities.
 - Express 5 backend; `npm run dev` serves the app on port 5000.
 - `npm run check` checks TypeScript; `npm run build` bundles frontend and server.

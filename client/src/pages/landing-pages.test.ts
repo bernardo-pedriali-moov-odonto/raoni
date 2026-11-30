@@ -4,8 +4,9 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Router } from "wouter";
 import { PrerenderApp as App } from "../entry-prerender";
-import { siteConfig } from "../config/siteConfig";
-import { translations, localePath, localizedWhatsApp, type Locale, type PageSlug } from "../i18n/translations";
+import { siteConfig, whatsappLink } from "../config/siteConfig";
+import { getImplantSolutionMessage } from "../lib/specialtyInteractions";
+import { translations, localePath, localizedWhatsApp, microcopy, type Locale, type PageSlug } from "../i18n/translations";
 
 const locales: Locale[] = ["pt", "es", "en"];
 const pages: PageSlug[] = ["home", "clinico-geral", "lentes", "implantes"];
@@ -36,6 +37,15 @@ for (const locale of locales) {
       assert.ok(!html.includes('src="/images/clinica-streetview.jpg"'));
       assert.ok(html.includes(`tel:+${siteConfig.whatsappNumber}`));
       assert.ok(html.includes(`wa.me/${siteConfig.whatsappNumber}`));
+      const contextualMessage = slug === "home"
+        ? localizedWhatsApp(locale, "default")
+        : slug === "implantes"
+          ? getImplantSolutionMessage("unitario", locale)
+          : localizedWhatsApp(locale, copy.specialty[slug].message);
+      assert.ok(html.includes(`href="${escape(whatsappLink(contextualMessage))}"`), "The page booking CTA should open WhatsApp with the page's localized message.");
+      const header = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/)?.[0] ?? "";
+      assert.ok(header.includes(`href="${escape(whatsappLink(contextualMessage))}"`), "The header booking CTA should use the same contextual WhatsApp message.");
+      assert.ok(header.includes('target="_blank"') && header.includes('rel="noopener noreferrer"'));
       assert.ok(html.includes(siteConfig.instagramUrl));
       if (locale !== "pt") {
         for (const ptOnly of ["Agendar avaliação", "Perguntas frequentes", "Fale com a equipe", "Atendimento exclusivamente particular.", "Selecione um motivo"]) {
@@ -74,8 +84,9 @@ test("Home Hero keeps its original copy and actions beside one static photo with
     assert.ok(hero.includes('src="/images/clinica-planejamento.jpg"'));
     assert.ok(hero.includes(escape(translations[locale].home.headline)));
     assert.ok(hero.includes(escape(translations[locale].home.subheadline)));
-    assert.ok(hero.includes('href="#agendar"'));
+    assert.ok(hero.includes(`href="${whatsappLink(localizedWhatsApp(locale, "default"))}"`));
     assert.ok(hero.includes('href="#treatments"'));
+    assert.ok(hero.includes("booking-pop"));
     assert.ok(!/<(?:button|article)\b/.test(hero));
     assert.ok(!hero.includes('aria-roledescription='));
     assert.ok(!/<h1[^>]*class="[^"]*sr-only/.test(html));
@@ -107,14 +118,53 @@ test("clinic gallery is the third Home section before Experience in every locale
 
 test("requested Portuguese copy and clinician information are exact", () => {
   const general = translations.pt.specialty["clinico-geral"];
-  assert.equal(general.headline, "Cuidado preventivo e diagnóstico preciso para manter seu sorriso saudável o ano todo.");
-  assert.equal(general.subheadline, "Consultas de check-up com câmera intraoral, limpeza profissional, restaurações estéticas e alívio de dor ou sensibilidade — em um atendimento calmo, transparente e sem pressa em Alphaville.");
+  assert.equal(general.headline, "Cuide da sua saúde bucal hoje: previna problemas e mantenha seu sorriso sempre saudável.");
+  assert.ok(!/[—–]| - /.test(general.subheadline));
   assert.equal(general.clinician, "Dra. Verônica Paula do Nascimento");
   assert.equal(general.cro, "CRO-SP 177272-PV");
-  assert.equal(translations.pt.specialty.lentes.headline, "Lentes de contato dental planejadas para valorizar a sua naturalidade.");
+  assert.equal(translations.pt.specialty.lentes.headline, "Valorize a beleza natural do seu sorriso: descubra lentes de contato feitas sob medida.");
   assert.equal(translations.pt.specialty.lentes.subheadline, "Esqueça sorrisos padronizados ou artificiais. Unimos planejamento digital, Test-Drive do Sorriso e cerâmicas esculpidas sob medida pelo laboratório Custom Smile para harmonizar cor, forma e textura respeitando o seu rosto.");
   const presentation = "Cada sorriso carrega a identidade de quem o tem. Por isso, na Raoni, as lentes de contato dental não seguem moldes prontos: começamos analisando suas proporções faciais, a linha do lábio e a translucidez natural dos seus dentes. Com o planejamento integrado ao laboratório Custom Smile e o Test-Drive em boca antes da etapa definitiva, você visualiza o resultado com segurança, preservando ao máximo a estrutura saudável dos seus dentes.";
   assert.ok(render("/pt/lentes").includes(escape(presentation)));
+});
+
+test("all twelve Hero titles match the localized engagement copy and have no dash separators", () => {
+  const expected = {
+    pt: {
+      home: "Transforme seu sorriso em um só lugar: da limpeza à reabilitação oral completa.",
+      "clinico-geral": "Cuide da sua saúde bucal hoje: previna problemas e mantenha seu sorriso sempre saudável.",
+      lentes: "Valorize a beleza natural do seu sorriso: descubra lentes de contato feitas sob medida.",
+      implantes: "Volte a mastigar e sorrir com segurança: planeje seus implantes com aparência natural.",
+    },
+    es: {
+      home: "Transforma tu sonrisa en un solo lugar: de la limpieza a la rehabilitación oral completa.",
+      "clinico-geral": "Cuida tu salud bucal hoy: previene problemas y mantén tu sonrisa siempre saludable.",
+      lentes: "Realza la belleza natural de tu sonrisa: descubre carillas diseñadas a tu medida.",
+      implantes: "Vuelve a masticar y sonreír con seguridad: planifica tus implantes con apariencia natural.",
+    },
+    en: {
+      home: "Transform your smile in one place: from routine care to full oral rehabilitation.",
+      "clinico-geral": "Care for your oral health today: prevent issues and keep your smile healthy year-round.",
+      lentes: "Enhance your natural smile: discover custom veneers crafted just for you.",
+      implantes: "Chew and smile with confidence again: plan your natural-looking dental implants.",
+    },
+  } satisfies Record<Locale, Record<PageSlug, string>>;
+  for (const locale of locales) {
+    const copy = translations[locale];
+    for (const slug of pages) {
+      const hero = slug === "home" ? copy.home : copy.specialty[slug];
+      assert.equal(hero.headline, expected[locale][slug]);
+      const badges = slug === "home" ? [] : copy.specialty[slug].pillars;
+      for (const value of [hero.eyebrow, hero.headline, hero.subheadline, ...badges]) {
+        assert.ok(!/[—–]| - /.test(value), `Dash separator found in ${locale}/${slug}: ${value}`);
+      }
+    }
+    const expectedLabel = locale === "pt" ? "Agendar Avaliação" : locale === "es" ? "Agendar Evaluación" : "Schedule Evaluation";
+    assert.equal(copy.booking, expectedLabel);
+    assert.equal(copy.home.appointment, expectedLabel);
+    assert.equal(microcopy[locale].specialtyTalk, expectedLabel);
+    assert.equal(copy.homeSections.faq.link, expectedLabel);
+  }
 });
 
 test("the complete translation dictionaries have the same structure and no empty values", () => {

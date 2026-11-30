@@ -20,7 +20,7 @@ export function SpecialtyHero({ specialty, message }: { specialty: SpecialtySlug
     <section data-nav-theme="light" className="relative overflow-hidden bg-[#F3ECE4]">
       <MobileHeroBackdrop src={hero} alt={heroAlt} expected={expected}/>
       <div aria-hidden="true" className="pointer-events-none absolute -right-40 top-10 h-[500px] w-[500px] rounded-full border border-[#8C735B]/15"/>
-      <div className="relative mx-auto grid max-w-[1280px] items-start gap-8 px-5 pb-12 pt-[108px] sm:px-10 md:pt-[116px] lg:grid-cols-[1.08fr_.92fr] lg:gap-12 lg:pb-16">
+      <div className="relative mx-auto grid max-w-[1280px] items-start gap-6 px-5 pb-8 pt-[88px] sm:px-10 md:gap-8 md:pb-10 md:pt-[96px] lg:grid-cols-[1.08fr_.92fr] lg:gap-10">
         <div className="relative z-10"><PageHeroText eyebrow={page.eyebrow} title={page.headline} description={page.subheadline}
           primary={{ href: whatsappLink(message), label: labels.specialtyTalk, external: true }}
           secondary={{ href: specialty === "clinico-geral" ? "#triagem" : specialty === "implantes" ? "#solucoes" : "#anatomia", label: labels.specialtyExplore }}>

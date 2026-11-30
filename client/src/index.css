@@ -219,13 +219,10 @@
   .booking-pop:hover { transform: translateY(-4px) scale(1.04); box-shadow: 0 12px 28px rgba(74,55,38,.18); }
   .booking-pop:active { transform: translateY(0) scale(.97); }
   button:focus-visible, a:focus-visible, [tabindex="0"]:focus-visible { outline: 2px solid #8C735B; outline-offset: 4px; }
-  .hero-headline-reserve { min-height: 3.9em; }
+  .hero-headline-reserve { min-height: 0; }
   .page-hero-eyebrow { min-height: 14px; }
-  .page-hero-title { height: 300px; font-size: clamp(2.45rem, 4.7vw, 4rem); }
-  .page-hero-paragraph { min-height: 82px; }
-  @media (min-width: 768px) { .page-hero-title { height: 310px; } }
-  #hero .page-hero-title { height: auto; margin-bottom: 24px; }
-  #hero .page-hero-paragraph { min-height: 0; }
+  .page-hero-title { height: auto; margin-bottom: 0; font-size: clamp(2.45rem, 4.7vw, 4rem); text-wrap: balance; }
+  .page-hero-paragraph { min-height: 0; }
 
   @media (prefers-reduced-motion: reduce) {
     .booking-pop:hover, .booking-pop:active { transform: none; box-shadow: none; }
