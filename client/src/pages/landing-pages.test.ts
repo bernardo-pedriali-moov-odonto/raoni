@@ -80,13 +80,15 @@ test("Home stories are four clearly illustrative placeholders, never verified te
   }
 });
 
-test("gallery has five originals and an aria-hidden duplicate track", () => {
+test("gallery renders a central photo, two previews and two intervening desktop arrows", () => {
   const html = render("/pt");
-  for (const filename of ["clinica-recepcao.jpg", "clinica-planejamento.jpg", "clinica-balcao.jpg", "clinica-consultorio.jpg", "clinico-atendimento.jpg"]) {
+  for (const filename of ["clinica-recepcao.jpg", "clinica-planejamento.jpg", "clinico-atendimento.jpg"]) {
     assert.ok(html.includes(`/images/${filename}`));
   }
-  assert.ok(html.includes("clinic-gallery-marquee"));
-  assert.ok(html.includes('aria-hidden="true"'));
+  assert.ok(html.includes("data-clinic-featured-photo"));
+  assert.ok(html.includes('data-clinic-preview="previous"'));
+  assert.ok(html.includes('data-clinic-preview="next"'));
+  assert.ok(!html.includes("clinic-gallery-marquee"));
 });
 
 test("requested Portuguese copy and clinician information are exact", () => {

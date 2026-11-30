@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./index.css";
+import "./components/sections/ClinicVideo.css";
 import { preloadPage } from "./lib/pageLoading";
 
 preloadPage(window.location.pathname).then(() => {

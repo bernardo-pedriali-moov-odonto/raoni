@@ -242,22 +242,57 @@ test("Street View and map tabs work with keyboard and keep only the active ifram
   assert.ok(contact.getByRole("link", { name: /Google Maps/ }));
 });
 
-test("gallery exposes five thumbnails, opens from original and duplicate photos and loops lightbox", () => {
+test("clinic carousel arrows and previews loop through all five real photos without opening the lightbox", () => {
   const { container } = page("/pt");
-  const gallery = container.querySelector<HTMLElement>("#clinic") ?? container.querySelector<HTMLElement>(".clinic-gallery-track")!.closest<HTMLElement>("section")!;
-  const thumbnails = within(gallery).getAllByRole("button", { name: /Ampliar foto:/ });
-  assert.equal(thumbnails.length, 5);
-  fireEvent.click(thumbnails[0]);
-  let dialog = screen.getByRole("dialog");
-  assert.ok(dialog.querySelector('img[src="/images/clinica-recepcao.jpg"]'));
+  const gallery = container.querySelector<HTMLElement>("[data-clinic-carousel]")!;
+  const featured = gallery.querySelector<HTMLButtonElement>("[data-clinic-featured-photo]")!;
+  const next = gallery.querySelector<HTMLButtonElement>('[data-clinic-carousel-navigation="next"]')!;
+  const previous = gallery.querySelector<HTMLButtonElement>('[data-clinic-carousel-navigation="previous"]')!;
+  const sources = ["clinica-recepcao.jpg", "clinica-planejamento.jpg", "clinica-balcao.jpg", "clinica-consultorio.jpg", "clinico-atendimento.jpg"];
+  const check = (index: number) => assert.ok(featured.querySelector(`img[src="/images/${sources[index]}"]`));
+  assert.equal(gallery.children.length, 5);
+  check(0);
+  for (let index = 1; index <= 5; index++) { fireEvent.click(next); check(index % 5); }
+  fireEvent.click(previous); check(4);
+  fireEvent.click(gallery.querySelector('[data-clinic-preview="next"]')!); check(0);
+  fireEvent.click(gallery.querySelector('[data-clinic-preview="previous"]')!); check(4);
+  assert.equal(screen.queryByRole("dialog"), null);
+  fireEvent.keyDown(gallery, { key: "ArrowRight" }); check(0);
+  fireEvent.keyDown(document.body, { key: "ArrowRight" }); check(0);
+  const mobileNext = gallery.querySelectorAll('[data-clinic-carousel-navigation="next"]')[0];
+  fireEvent.click(mobileNext); check(1);
+});
+
+test("clinic lightbox opens only on the featured photo and navigates independently", () => {
+  const { container } = page("/pt");
+  const gallery = container.querySelector<HTMLElement>("[data-clinic-carousel]")!;
+  const featured = gallery.querySelector<HTMLButtonElement>("[data-clinic-featured-photo]")!;
+  fireEvent.click(featured);
+  const dialog = screen.getByRole("dialog");
   fireEvent.click(within(dialog).getByRole("button", { name: translations.pt.gallery.prev }));
   assert.ok(dialog.querySelector('img[src="/images/clinico-atendimento.jpg"]'));
-  fireEvent.click(within(dialog).getByRole("button", { name: translations.pt.gallery.close }));
-  const duplicate = gallery.querySelector<HTMLElement>(".clinic-gallery-duplicate")!.firstElementChild!;
-  fireEvent.click(duplicate);
-  dialog = screen.getByRole("dialog");
+  fireEvent.keyDown(dialog, { key: "ArrowRight" });
   assert.ok(dialog.querySelector('img[src="/images/clinica-recepcao.jpg"]'));
+  fireEvent.keyDown(dialog, { key: "ArrowRight" });
+  assert.ok(dialog.querySelector('img[src="/images/clinica-planejamento.jpg"]'));
+  assert.ok(featured.querySelector('img[src="/images/clinica-recepcao.jpg"]'));
   fireEvent.click(within(dialog).getByRole("button", { name: translations.pt.gallery.close }));
+  assert.equal(screen.queryByRole("dialog"), null);
+});
+
+test("clinic gallery text and controls stay Portuguese on every language route as requested", () => {
+  for (const path of ["/pt", "/es/lentes", "/in/implantes"]) {
+    const { container, unmount } = page(path);
+    const section = container.querySelector<HTMLElement>("#clinic")!;
+    assert.ok(section.textContent?.includes(translations.pt.gallery.title));
+    const featured = within(section).getByRole("button", { name: "Ampliar foto: Recepção" });
+    fireEvent.click(featured);
+    const dialog = screen.getByRole("dialog");
+    assert.ok(within(dialog).getByRole("button", { name: "Foto anterior" }));
+    assert.ok(within(dialog).getByRole("button", { name: "Próxima foto" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Fechar galeria" }));
+    unmount();
+  }
 });
 
 test("missing case comparison remains disabled until both images load", () => {
