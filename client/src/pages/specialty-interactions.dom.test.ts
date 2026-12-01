@@ -276,15 +276,20 @@ test("restored institutional gallery follows the page language", () => {
   }
 });
 
-test("missing case comparison remains disabled until both images load", () => {
-  const item = siteConfig.specialtyAssets.implantes.cases[0];
-  const { container } = render(createElement(Router, { ssrPath: "/pt/implantes" }, createElement(BeforeAfterSlider, { item })));
+test("BeforeAfterSlider stays interactive in editorial fallback and opens/closes the AMPLIAR lightbox", () => {
+  const item = siteConfig.specialtyAssets.lentes.cases[0];
+  const { container } = render(createElement(Router, { ssrPath: "/pt/lentes" }, createElement(BeforeAfterSlider, { item })));
   const slider = screen.getByRole("slider");
-  assert.ok(slider.hasAttribute("disabled"));
+  assert.equal(slider.getAttribute("aria-valuenow"), "50");
+  fireEvent.keyDown(slider, { key: "ArrowRight", shiftKey: true });
+  assert.equal(slider.getAttribute("aria-valuenow"), "55");
+  fireEvent.click(screen.getByRole("button", { name: "Ampliar" }));
+  const dialog = screen.getByRole("dialog");
+  assert.ok(within(dialog).getByRole("slider"));
+  fireEvent.keyDown(window, { key: "Escape" });
+  assert.equal(screen.queryByRole("dialog"), null);
   fireEvent.load(container.querySelector(`img[src="${item.before}"]`)!);
-  assert.ok(slider.hasAttribute("disabled"));
   fireEvent.load(container.querySelector(`img[src="${item.after}"]`)!);
-  assert.ok(!slider.hasAttribute("disabled"));
-  fireEvent.change(slider, { target: { value: "72" } });
-  assert.equal((slider as HTMLInputElement).value, "72");
+  assert.ok(container.querySelector(`img[src="${item.before}"]`)?.className.includes("opacity-100"));
+  assert.ok(container.querySelector(`img[src="${item.after}"]`)?.className.includes("opacity-100"));
 });

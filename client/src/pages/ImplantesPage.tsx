@@ -25,6 +25,28 @@ export default function ImplantesPage() {
   const message = active ? getImplantSolutionMessage(active.id, locale) : localizedWhatsApp(locale, "lpImplantes");
   return <main className="specialty-page min-h-[100dvh] overflow-x-clip bg-[#FAF8F5] text-[#2E241C]">
     <SpecialtyHero specialty="implantes" message={message}/>
+    {siteConfig.showImplantesCases && (
+      <section id="resultados" className="scroll-mt-20 border-b border-[#E8DDD1] bg-[#FAF8F5] py-16 sm:py-24">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-10">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="specialty-label text-[#8C735B]">{editorial.caseEyebrow}</p>
+            <h2 className="specialty-serif mt-4 text-4xl leading-[.98] text-[#2E241C] sm:text-5xl lg:text-6xl">{editorial.caseTitle}</h2>
+            <p className="mt-4 text-sm leading-[1.85] text-[#5C4E42]">{editorial.caseIntro}</p>
+          </div>
+          <div className="mx-auto mt-10 grid max-w-4xl grid-cols-1 gap-8 md:grid-cols-2 lg:gap-10">
+            {siteConfig.specialtyAssets.implantes.cases.map((item, index) => (
+              <BeforeAfterSlider
+                key={item.id}
+                item={{ ...item, title: labels.implantCaseTitles[index] ?? item.title }}
+              />
+            ))}
+          </div>
+          <p className="mx-auto mt-8 max-w-3xl text-center text-[11px] leading-relaxed text-[#6E5D4E]">
+            {editorial.caseEthics}
+          </p>
+        </div>
+      </section>
+    )}
     <section id="solucoes" className="scroll-mt-20 bg-[#F3ECE4] py-16 sm:py-24">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-10">
         <div className="max-w-3xl"><p className="specialty-label text-[#8C735B]">{copy.solution.eyebrow}</p><h2 className="specialty-serif mt-4 text-5xl leading-[.94] text-[#2E241C] sm:text-6xl">{page.identifyTitle}</h2><p className="mt-5 max-w-2xl text-sm leading-[1.9] text-[#5C4E42]">{page.identifyIntro}</p></div>
@@ -54,7 +76,6 @@ export default function ImplantesPage() {
         <ol className="mt-10 grid gap-5 border-t border-[#D6C7B7] pt-7 sm:grid-cols-2 lg:grid-cols-4">{page.steps.map(([title, text], index) => <li key={title}><span className="specialty-serif text-3xl text-[#B8965A]">0{index + 1}</span><h3 className="mt-3 text-2xl leading-tight text-[#2E241C]">{title}</h3><p className="mt-3 text-xs leading-relaxed text-[#5C4E42]">{text}</p></li>)}</ol>
       </div>
     </section>
-    {siteConfig.showImplantesCases && <section className="bg-[#E8DDD1] py-16 sm:py-24"><div className="mx-auto max-w-[1280px] px-5 sm:px-10"><p className="specialty-label text-[#8C735B]">{editorial.caseEyebrow}</p><h2 className="specialty-serif mt-4 max-w-3xl text-5xl leading-[.95] text-[#2E241C] sm:text-6xl">{editorial.caseTitle}</h2><p className="mt-4 max-w-2xl text-xs leading-[1.9] text-[#5C4E42]">{editorial.caseIntro}</p><div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">{siteConfig.specialtyAssets.implantes.cases.map((item, index) => <BeforeAfterSlider key={item.id} item={{ ...item, title: labels.implantCaseTitles[index] ?? item.title }}/>)}</div><p className="mt-6 max-w-3xl text-[10px] leading-relaxed text-[#5C4E42]">{editorial.caseEthics}</p></div></section>}
     <SpecialtyProfile specialty="implantes" message={message}/>
     <SpecialtyInvestment specialty="implantes"/>
     <SpecialtyFAQ specialty="implantes"/>

@@ -190,10 +190,20 @@ test("specialty heroes retain optimized WebP and original file fallbacks", () =>
   }
 });
 
-test("Lentes before/after remains disabled and Implant case placeholders stay independent", () => {
-  assert.equal(siteConfig.showLentesCases, false);
-  const lenses = render("/pt/lentes");
-  for (const item of siteConfig.specialtyAssets.lentes.cases) assert.ok(!lenses.includes(item.before));
-  const implants = render("/pt/implantes");
-  for (const item of siteConfig.specialtyAssets.implantes.cases) assert.ok(implants.includes(item.before));
+test("Lentes and Implantes render 2 before/after cases strictly as the 2nd section in every locale", () => {
+  assert.equal(siteConfig.showLentesCases, true);
+  assert.equal(siteConfig.showImplantesCases, true);
+  assert.equal(siteConfig.specialtyAssets.lentes.cases.length, 2);
+  assert.equal(siteConfig.specialtyAssets.implantes.cases.length, 2);
+  for (const locale of locales) {
+    for (const slug of ["lentes", "implantes"] as const) {
+      const html = render(localePath(locale, slug));
+      const sections = [...html.matchAll(/<section\b[^>]*>/g)].map(match => match[0]);
+      assert.ok(sections[1]?.includes('id="resultados"'), `Before/After must be the 2nd section on ${locale}/${slug}`);
+      for (const item of siteConfig.specialtyAssets[slug].cases) {
+        assert.ok(html.includes(item.before));
+        assert.ok(html.includes(item.after));
+      }
+    }
+  }
 });

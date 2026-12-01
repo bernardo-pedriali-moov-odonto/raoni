@@ -6,11 +6,12 @@ import { Footer } from "@/components/sections/Footer";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { SpecialtyHero } from "@/components/specialty/SpecialtyHero";
 import { SpecialtyProfile, SpecialtyInvestment } from "@/components/specialty/SpecialtyShared";
+import { BeforeAfterSlider } from "@/components/specialty/BeforeAfterSlider";
 import { TeamPortrait } from "@/components/TeamPortrait";
 import { useLocale } from "@/i18n/useLocale";
 import { localizedWhatsApp, microcopy, specialtyEditorial } from "@/i18n/translations";
 import { useSpecialtyPage } from "@/hooks/useSpecialtyPage";
-import { whatsappLink } from "@/config/siteConfig";
+import { siteConfig, whatsappLink } from "@/config/siteConfig";
 
 export default function LentesPage() {
   const { locale, copy } = useLocale();
@@ -21,6 +22,28 @@ export default function LentesPage() {
   const message = localizedWhatsApp(locale, "lpLentes");
   return <main className="specialty-page min-h-[100dvh] overflow-x-clip bg-[#FAF8F5] text-[#2E241C]">
     <SpecialtyHero specialty="lentes" message={message}/>
+    {siteConfig.showLentesCases && (
+      <section id="resultados" className="scroll-mt-20 border-b border-[#E8DDD1] bg-[#FAF8F5] py-16 sm:py-24">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-10">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="specialty-label text-[#8C735B]">{editorial.caseEyebrow}</p>
+            <h2 className="specialty-serif mt-4 text-4xl leading-[.98] text-[#2E241C] sm:text-5xl lg:text-6xl">{editorial.caseTitle}</h2>
+            <p className="mt-4 text-sm leading-[1.85] text-[#5C4E42]">{editorial.caseIntro}</p>
+          </div>
+          <div className="mx-auto mt-10 grid max-w-4xl grid-cols-1 gap-8 md:grid-cols-2 lg:gap-10">
+            {siteConfig.specialtyAssets.lentes.cases.map((item, index) => (
+              <BeforeAfterSlider
+                key={item.id}
+                item={{ ...item, title: labels.lentesCaseTitles[index] ?? item.title }}
+              />
+            ))}
+          </div>
+          <p className="mx-auto mt-8 max-w-3xl text-center text-[11px] leading-relaxed text-[#6E5D4E]">
+            {editorial.caseEthics}
+          </p>
+        </div>
+      </section>
+    )}
     <section className="bg-[#FAF8F5] py-16 sm:py-24">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-10">
         <p className="specialty-label text-[#8C735B]">{page.section}</p><h2 className="specialty-serif mt-4 max-w-3xl text-5xl leading-[.98] text-[#2E241C] sm:text-6xl">{page.identifyTitle}</h2>

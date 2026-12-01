@@ -8,6 +8,9 @@
     --font-sans: 'Plus Jakarta Sans', sans-serif;
     --font-display: 'Cormorant Garamond', serif;
     --font-serif: 'Cormorant Garamond', serif;
+    --header-height: 76px;
+    --bg-hero: #F3ECE4;
+    --bg-hero-home: #FAF8F5;
 
     /* Raoni — warm porcelain, linen and champagne */
     --marrom-pastel-bg: #E8DDD1;

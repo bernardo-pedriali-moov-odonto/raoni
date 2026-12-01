@@ -35,8 +35,8 @@ As páginas `/clinico-geral`, `/lentes` e `/implantes` reutilizam os retratos e 
 - A LP de Lentes usa `/images/equipe-01.jpg` e a LP de Implantes usa `/images/equipe-02.jpg`.
 - A galeria institucional “A clínica · Alphaville” mantém a faixa contínua lenta de cinco fotos reais: `clinica-recepcao.jpg`, `clinica-planejamento.jpg`, `clinica-balcao.jpg`, `clinica-consultorio.jpg` e `clinico-atendimento.jpg`. A faixa duplicada permite um loop contínuo de 55 segundos, com pausa por hover/foco, movimento reduzido e lightbox das cinco fotos. As legendas acompanham o idioma da página.
 - O Hero da Home mantém título, descrição e botões à esquerda e a fotografia original `/images/clinica-planejamento.jpg` estática, em tamanho médio, à direita. O usuário esclareceu que a remoção é apenas dos relatos abaixo da foto, não dos textos da primeira seção. Não reintroduzir controles ou legendas na foto. A galeria “A clínica · Alphaville” continua sendo a terceira seção, depois de Hero e Tratamentos; seu carrossel institucional permanece independente.
-- A Home mantém `showCases: false`. A seção de antes/depois de Lentes foi retirada a pedido do usuário (`showLentesCases: false`); Implantes mantém `showImplantesCases: true`. Os controles são independentes e não autorizam publicar casos sem consentimento.
-- Nenhuma imagem de caso clínico foi fornecida. Até o envio das duas fotos de cada par, exibir somente placeholders temáticos, sem simular resultados. O comparador só deve liberar a interação depois que ambas as imagens carregarem.
+- A Home mantém `showCases: false`. As páginas de **Lentes** (`showLentesCases: true`) e **Implantes** (`showImplantesCases: true`) exibem a seção de Antes e Depois como **2ª seção da página**, com exatamente 2 casos lado a lado em cada especialidade (total de 8 arquivos / 4 pares). Os controles são independentes e não autorizam publicar casos sem consentimento.
+- Enquanto os pares de imagens clínicas ainda não forem adicionados em `client/public/images/`, o componente `BeforeAfterSlider` exibe um placeholder editorial na paleta da clínica com os nomes esperados dos arquivos, mantendo o comparador arrastável e o botão `AMPLIAR` (lightbox) funcionais para validação da interação. Assim que os arquivos forem inseridos na pasta, substituem o placeholder automaticamente.
 - Os textos de cada página e as mensagens de WhatsApp ficam em `siteConfig.landingPages` e `siteConfig.whatsappMessages`. As minibios aprovadas vêm de `siteConfig.team`, identificadas pelo CRO de cada profissional.
 
 ## Novas fotografias por especialidade
@@ -74,8 +74,6 @@ Retrato da Dra. Thais já disponível: `equipe-01.jpg`.
 | `implantes-caso-01-depois.jpg` | Protocolo total, depois | 4:5, idêntica à foto anterior |
 | `implantes-caso-02-antes.jpg` | Reabilitação completa, antes | 4:5 |
 | `implantes-caso-02-depois.jpg` | Reabilitação completa, depois | 4:5, idêntica à foto anterior |
-| `implantes-caso-03-antes.jpg` | Implante unitário, antes | 4:5 |
-| `implantes-caso-03-depois.jpg` | Implante unitário, depois | 4:5, idêntica à foto anterior |
 
 Retrato do Dr. Lucas já disponível: `equipe-02.jpg`.
 
@@ -83,7 +81,7 @@ Retrato do Dr. Lucas já disponível: `equipe-02.jpg`.
 
 | Arquivo esperado | Uso | Proporção recomendada |
 | --- | --- | --- |
-| `hero-clinica-geral.jpg` | Nova foto enviada de atendimento odontológico, otimizada a partir do PNG | Fundo à direita com recorte `object-cover`, degradês e proteção de opacidade no celular |
+| `hero-clinica-geral.jpg` | Nova foto enviada de atendimento odontológico, otimizada a partir do PNG | Ancorada à direita no desktop (`right-0`, `56%` da largura) com `object-cover` e degradê suave da esquerda para a direita para manter o título à esquerda alinhado às demais abas; empilhamento limpo (`16:10`) no celular |
 | `clinico-atendimento.jpg` | Consulta explicativa, câmera intraoral e conforto | 5:4; área central segura para recorte 4:5 no celular |
 
 A foto enviada da Dra. Verônica **já está disponível** em `equipe-03.jpg`. Não substituí-la por uma imagem genérica ou por um placeholder.

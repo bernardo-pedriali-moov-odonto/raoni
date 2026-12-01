@@ -8,6 +8,7 @@ type SpecialtyMediaProps = {
   alt: string;
   expected: string;
   className?: string;
+  imgClassName?: string;
   placeholderClassName?: string;
   loading?: "lazy" | "eager";
   onLoad?: () => void;
@@ -20,7 +21,7 @@ const optimizedHeroes: Record<string, string> = {
   "/images/lentes-hero.jpg": "/images/lentes-hero.webp",
 };
 
-export function SpecialtyMedia({ src, alt, expected, className = "", placeholderClassName = "", loading = "lazy", onLoad, onError }: SpecialtyMediaProps) {
+export function SpecialtyMedia({ src, alt, expected, className = "", imgClassName = "", placeholderClassName = "", loading = "lazy", onLoad, onError }: SpecialtyMediaProps) {
   const { locale } = useLocale();
   const labels = microcopy[locale];
   const [imageState, setImageState] = useState({ src, status: "loading" });
@@ -30,7 +31,7 @@ export function SpecialtyMedia({ src, alt, expected, className = "", placeholder
     <div className={`specialty-media ${className}`} data-image-state={status}>
       {!failed && <picture className="contents">
         {optimizedHeroes[src] && <source type="image/webp" srcSet={optimizedHeroes[src]} />}
-        <img src={src} alt={alt} loading={loading} decoding="async" {...{ fetchpriority: loading === "eager" ? "high" : "auto" }} onLoad={() => {
+        <img src={src} alt={alt} className={imgClassName || undefined} loading={loading} decoding="async" {...{ fetchpriority: loading === "eager" ? "high" : "auto" }} onLoad={() => {
         setImageState({ src, status: "loaded" });
         onLoad?.();
       }} onError={() => {
