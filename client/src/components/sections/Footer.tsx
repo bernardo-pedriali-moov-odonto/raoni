@@ -15,7 +15,7 @@ export function Footer() {
   ];
   const homeWhatsApp = localizedWhatsApp(locale, "default");
   return <footer id="privacy" data-nav-theme="light" className="border-t border-[#D6C7B7] bg-[#E8DDD1] text-[#2E241C]">
-    <div className="mx-auto max-w-7xl px-5 pb-8 pt-14 md:px-10 md:pt-18">
+    <div className="site-container pb-8 pt-14 md:pt-18">
       <div className="grid gap-10 border-b border-[#D6C7B7] pb-10 md:grid-cols-[1.1fr_.75fr_.85fr] md:gap-16">
         <div><InternalLink href={pathFor("home")} aria-label={`${siteConfig.brandName} — ${copy.nav.home}`} className="inline-flex"><BrandLogotype/></InternalLink><p className="mt-5 max-w-sm text-xs leading-[1.9] text-[#5C4E42]">{copy.footerBlurb}</p><p className="mt-4 max-w-sm text-xs leading-[1.8] text-[#5C4E42]">{siteConfig.address.street}<br/>{siteConfig.address.neighborhood}, {siteConfig.address.cityState}</p></div>
         <div><p className="mb-5 text-[9px] font-semibold uppercase tracking-[.2em] text-[#8C735B]">{copy.footerNav}</p><nav aria-label={copy.footerNav} className="flex flex-col items-start gap-3">{links.map(([label, href]) => <InternalLink key={href} href={href} className="text-xs text-[#5C4E42] transition-colors hover:text-[#8C735B]">{label}</InternalLink>)}</nav></div>

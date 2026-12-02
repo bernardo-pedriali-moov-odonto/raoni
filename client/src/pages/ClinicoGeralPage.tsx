@@ -44,7 +44,7 @@ export default function ClinicoGeralPage() {
   const toggleReason = (index: number) => setSelectedReasonIndexes(current => current.includes(index) ? current.filter(item => item !== index) : [...current, index]);
   return <main className="specialty-page min-h-[100dvh] overflow-x-clip bg-[#FAF8F5] text-[#2E241C]">
     <SpecialtyHero specialty="clinico-geral" message={message}/>
-    <section className="bg-[#FAF8F5] py-16 sm:py-24"><div className="mx-auto max-w-[1280px] px-5 sm:px-10">
+    <section className="bg-[#FAF8F5] py-16 sm:py-24"><div className="site-container">
       <div className="grid gap-8 lg:grid-cols-[.82fr_1.18fr] lg:items-center">
         <div><p className="specialty-label text-[#8C735B]">{editorial.careEyebrow}</p><h2 className="specialty-serif mt-4 text-5xl leading-[.94] text-[#2E241C] sm:text-6xl">{editorial.careTitle}</h2><p className="mt-5 text-sm leading-[1.9] text-[#5C4E42]">{editorial.careIntro}</p></div>
         <div className="rounded-2xl border border-[#D6C7B7] bg-[#F3ECE4] p-6 sm:p-8"><div className="space-y-4">{editorial.notes.map(note => <p key={note} className="flex gap-3 text-xs leading-[1.85] text-[#5C4E42]"><Check size={16} className="mt-0.5 shrink-0 text-[#8C735B]"/>{note}</p>)}</div></div>
@@ -53,7 +53,7 @@ export default function ClinicoGeralPage() {
     </div></section>
 
     <section id="triagem" className="scroll-mt-20 bg-[#E8DDD1] py-16 sm:py-24">
-      <div className="mx-auto grid max-w-[1280px] gap-10 px-5 sm:px-10 lg:grid-cols-[.75fr_1.25fr] lg:gap-16">
+      <div className="site-container grid gap-10 lg:grid-cols-[.75fr_1.25fr] lg:gap-16">
         <div><p className="specialty-label text-[#8C735B]">{editorial.triageEyebrow}</p><h2 className="specialty-serif mt-4 text-5xl leading-[.95] text-[#2E241C] sm:text-6xl">{copy.triage.title}</h2><p className="mt-5 max-w-sm text-sm leading-[1.9] text-[#5C4E42]">{copy.triage.intro}</p></div>
         <div><fieldset><legend className="sr-only">{copy.triage.legend}</legend><div className="space-y-2">{copy.triage.reasons.map((reason, index) => { const checked = selectedReasonIndexes.includes(index); return <button type="button" key={reason} aria-label={reason} aria-pressed={checked} onClick={() => toggleReason(index)} className={`flex w-full items-center gap-4 rounded-xl border px-5 py-4 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8C735B] ${checked ? "border-[#8C735B] bg-[#F3ECE4]" : "border-[#D6C7B7] bg-[#FAF8F5] hover:border-[#8C735B]"}`}><span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border ${checked ? "border-[#8C735B] bg-[#8C735B] text-white" : "border-[#CBBEAF] text-transparent"}`}><Check size={14}/></span><span className="flex-1 text-xs leading-[1.65] text-[#5C4E42]">{reason}</span><span aria-hidden="true" className="specialty-serif text-xl italic text-[#8C735B]">0{index + 1}</span></button>; })}</div></fieldset>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center"><a href={whatsappLink(message)} target="_blank" rel="noreferrer" aria-disabled={!reasons.length} tabIndex={reasons.length ? 0 : -1} className={`booking-pop inline-flex min-h-14 items-center justify-center gap-3 rounded-full px-6 text-[9px] font-semibold uppercase tracking-[.13em] ${reasons.length ? "bg-[#8C735B] text-white" : "pointer-events-none bg-[#D6C7B7] text-[#6E5D4E]"}`}>{copy.triage.send}<ArrowRight size={14}/></a>{!reasons.length && <p className="text-[10px] text-[#6E5D4E]">{copy.triage.hint}</p>}</div>
@@ -62,7 +62,7 @@ export default function ClinicoGeralPage() {
     </section>
 
     <section ref={journeyRef} id="jornada" className="bg-[#FAF8F5] py-16 sm:py-24">
-      <div className="mx-auto grid max-w-[1280px] gap-10 px-5 sm:px-10 lg:grid-cols-[.72fr_1.28fr] lg:gap-16">
+      <div className="site-container grid gap-10 lg:grid-cols-[.72fr_1.28fr] lg:gap-16">
         <div className="self-start lg:sticky lg:top-28"><p className="specialty-label text-[#8C735B]">{copy.journey.eyebrow}</p><h2 className="specialty-serif mt-4 text-5xl leading-[.95] text-[#2E241C] sm:text-6xl">{copy.journey.title}</h2><p className="mt-5 text-sm leading-[1.9] text-[#5C4E42]">{copy.journey.intro}</p></div>
         <div className="relative"><div aria-hidden="true" className="absolute bottom-8 left-[21px] top-8 w-px bg-[#D6C7B7]"/>{!reduceMotion && <motion.div aria-hidden="true" className="absolute bottom-8 left-[21px] top-8 w-px origin-top bg-[#8C735B]" style={{ scaleY: progressScale }}/>}
           <div className="space-y-3">{page.steps.slice(0, 6).map(([title, detail], index) => {

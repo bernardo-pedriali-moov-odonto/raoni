@@ -43,17 +43,17 @@ export function SpecialtyHero({
       }}
       secondary={{ href: secondaryHref, label: labels.specialtyExplore }}
     >
-      <p className="mt-4 text-[11px] leading-relaxed text-[#6E5D4E]">
+      <p className="mt-3.5 text-[0.72rem] leading-relaxed text-[#6E5D4E]">
         {copy.privateCare}
       </p>
       {specialty === "clinico-geral" && (
-        <div className="mt-4 flex flex-wrap gap-2">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#D6C7B7] bg-[#FAF8F5]/95 px-4 py-2 text-[10px] font-medium uppercase tracking-[.08em] text-[#8C735B]">
-            <ScanLine size={14} />
+        <div className="mt-3.5 flex flex-wrap gap-2">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#D6C7B7] bg-[#FAF8F5]/95 px-4 py-2 text-[0.65rem] font-medium uppercase tracking-[.08em] text-[#8C735B]">
+            <ScanLine className="h-[0.9rem] w-[0.9rem]" />
             {labels.camera}
           </span>
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#D6C7B7] bg-[#FAF8F5]/95 px-4 py-2 text-[10px] font-medium uppercase tracking-[.08em] text-[#8C735B]">
-            <CircleHelp size={14} />
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#D6C7B7] bg-[#FAF8F5]/95 px-4 py-2 text-[0.65rem] font-medium uppercase tracking-[.08em] text-[#8C735B]">
+            <CircleHelp className="h-[0.9rem] w-[0.9rem]" />
             {labels.sedation}
           </span>
         </div>
@@ -123,18 +123,18 @@ export function SpecialtyHero({
           backgroundSlot={
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -right-40 top-10 h-[500px] w-[500px] rounded-full border border-[#8C735B]/15"
+              className="pointer-events-none absolute -right-40 top-10 h-[31rem] w-[31rem] rounded-full border border-[#8C735B]/15"
             />
           }
           left={leftContent}
           right={
-            <figure className="w-full max-w-[480px] overflow-hidden rounded-2xl border border-[#D6C7B7] bg-[#F2EEE7] p-3">
+            <figure className="w-full max-w-[32rem] overflow-hidden rounded-2xl border border-[#D6C7B7] bg-[#F2EEE7] p-3">
               <SpecialtyMedia
                 src={hero}
                 alt={heroAlt}
                 expected={expected}
                 loading="eager"
-                className="h-[380px] w-full rounded-xl lg:h-[440px] xl:h-[480px]"
+                className="h-[22rem] w-full rounded-xl sm:h-[25rem] lg:h-[min(29rem,56svh)]"
                 imgClassName="h-full w-full object-cover object-center"
               />
             </figure>
@@ -154,19 +154,19 @@ export function SpecialtyHero({
         backgroundSlot={
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-40 top-10 h-[500px] w-[500px] rounded-full border border-[#8C735B]/15"
+            className="pointer-events-none absolute -right-40 top-10 h-[31rem] w-[31rem] rounded-full border border-[#8C735B]/15"
           />
         }
         left={leftContent}
         right={
           <div className="flex w-full justify-center lg:justify-end">
-            <figure className="w-full max-w-[440px] [mask-image:radial-gradient(ellipse_at_center,black_46%,transparent_76%)]">
+            <figure className="w-full max-w-[29rem] [mask-image:radial-gradient(ellipse_at_center,black_46%,transparent_76%)]">
               <SpecialtyMedia
                 src={hero}
                 alt={heroAlt}
                 expected={expected}
                 loading="eager"
-                className="h-[360px] w-full lg:h-[420px]"
+                className="h-[21rem] w-full sm:h-[24rem] lg:h-[min(27rem,54svh)]"
                 imgClassName="h-full w-full object-cover object-center"
               />
             </figure>

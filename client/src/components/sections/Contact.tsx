@@ -11,9 +11,9 @@ type ContactProps = { pageOrigin?: LeadPageOrigin; initialInterest?: string; wha
 export function Contact({ pageOrigin = "home", whatsappMessage }: ContactProps) {
   const { copy, locale } = useLocale();
   const message = whatsappMessage || localizedWhatsApp(locale, "default");
-  return <section id="agendar" data-page-origin={pageOrigin} data-nav-theme="light" className="scroll-mt-[76px] bg-[#F3ECE4] py-20 md:py-28">
-    <span id="contact" aria-hidden="true" className="block scroll-mt-[76px]"/>
-    <div className="mx-auto max-w-7xl px-5 md:px-10">
+  return <section id="agendar" data-page-origin={pageOrigin} data-nav-theme="light" className="scroll-mt-[var(--header-height)] bg-[#F3ECE4] py-20 md:py-28">
+    <span id="contact" aria-hidden="true" className="block scroll-mt-[var(--header-height)]"/>
+    <div className="site-container">
       <div className="mb-10 max-w-3xl"><span className="editorial-label">{copy.contactEyebrow}</span><h2 className="section-title mt-5 text-[#2E241C]">{copy.contactTitle}</h2><p className="mt-5 text-sm leading-[1.9] text-[#5C4E42]">{copy.contactText}</p></div>
       <div className="mb-7 flex items-start gap-4 border-l-2 border-[#B8965A] bg-[#FAF8F5] px-5 py-4 text-xs leading-[1.8] text-[#5C4E42]"><span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#B8965A]"/><p>{copy.international}</p></div>
       <div className="grid items-stretch gap-5 lg:grid-cols-2">

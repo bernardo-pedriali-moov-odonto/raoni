@@ -27,7 +27,7 @@ export default function ImplantesPage() {
     <SpecialtyHero specialty="implantes" message={message}/>
     {siteConfig.showImplantesCases && (
       <section id="resultados" className="scroll-mt-20 border-b border-[#E8DDD1] bg-[#FAF8F5] py-16 sm:py-24">
-        <div className="mx-auto max-w-[1280px] px-5 sm:px-10">
+        <div className="site-container">
           <div className="mx-auto max-w-2xl text-center">
             <p className="specialty-label text-[#8C735B]">{editorial.caseEyebrow}</p>
             <h2 className="specialty-serif mt-4 text-4xl leading-[.98] text-[#2E241C] sm:text-5xl lg:text-6xl">{editorial.caseTitle}</h2>
@@ -48,7 +48,7 @@ export default function ImplantesPage() {
       </section>
     )}
     <section id="solucoes" className="scroll-mt-20 bg-[#F3ECE4] py-16 sm:py-24">
-      <div className="mx-auto max-w-[1280px] px-5 sm:px-10">
+      <div className="site-container">
         <div className="max-w-3xl"><p className="specialty-label text-[#8C735B]">{copy.solution.eyebrow}</p><h2 className="specialty-serif mt-4 text-5xl leading-[.94] text-[#2E241C] sm:text-6xl">{page.identifyTitle}</h2><p className="mt-5 max-w-2xl text-sm leading-[1.9] text-[#5C4E42]">{page.identifyIntro}</p></div>
         <div className="mt-10 grid gap-8 lg:grid-cols-[300px_1fr] lg:gap-12">
           <div role="tablist" aria-label={copy.solution.tabLabel} aria-orientation="vertical" className="flex flex-col border-t border-[#D6C7B7]">
@@ -60,7 +60,7 @@ export default function ImplantesPage() {
     </section>
 
     <section className="bg-[#8C735B] py-16 text-[#FAF8F5] sm:py-24">
-      <div className="mx-auto max-w-[1280px] px-5 sm:px-10">
+      <div className="site-container">
         <div className="grid gap-8 lg:grid-cols-[.8fr_1.2fr] lg:items-end"><div><p className="specialty-label text-[#F0DDB9]">{editorial.compareEyebrow}</p><h2 className="specialty-serif mt-4 text-5xl leading-[.94] text-[#FAF8F5] sm:text-6xl">{editorial.compareTitle}</h2></div><p className="max-w-xl text-sm leading-[1.9] text-[#F0E8DF]">{editorial.compareIntro}</p></div>
         <div className="mt-10 grid border border-white/25 lg:grid-cols-[1fr_1fr_1.05fr]">
           <div className="border-b border-white/25 p-5 sm:p-7 lg:border-b-0 lg:border-r"><h3 className="text-2xl text-[#F3ECE4]">{editorial.traditionalTitle}</h3><p className="mt-1 text-[9px] uppercase tracking-[.13em] text-[#E1D2C2]">{editorial.traditionalSubtitle}</p><ul className="mt-6 space-y-4">{editorial.traditional.map(text => <li key={text} className="flex gap-3 text-xs leading-relaxed text-[#F0E8DF]"><CircleDot size={14} className="mt-0.5 shrink-0 text-[#E2D3C3]"/>{text}</li>)}</ul></div>
@@ -71,7 +71,7 @@ export default function ImplantesPage() {
     </section>
 
     <section className="bg-[#F3ECE4] py-14 sm:py-20">
-      <div className="mx-auto max-w-[1280px] px-5 sm:px-10">
+      <div className="site-container">
         <div className="grid gap-7 md:grid-cols-[.25fr_1fr] md:items-center"><div className="flex h-14 w-14 items-center justify-center border border-[#B8965A] text-[#8C735B]"><ShieldCheck size={24} strokeWidth={1.25}/></div><div><p className="specialty-label text-[#8C735B]">{editorial.comfortEyebrow}</p><h2 className="specialty-serif mt-3 text-4xl text-[#2E241C] sm:text-5xl">{editorial.comfortTitle}</h2><p className="mt-3 max-w-3xl text-sm leading-[1.9] text-[#5C4E42]">{editorial.comfortText}</p></div></div>
         <ol className="mt-10 grid gap-5 border-t border-[#D6C7B7] pt-7 sm:grid-cols-2 lg:grid-cols-4">{page.steps.map(([title, text], index) => <li key={title}><span className="specialty-serif text-3xl text-[#B8965A]">0{index + 1}</span><h3 className="mt-3 text-2xl leading-tight text-[#2E241C]">{title}</h3><p className="mt-3 text-xs leading-relaxed text-[#5C4E42]">{text}</p></li>)}</ol>
       </div>

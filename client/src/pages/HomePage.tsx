@@ -22,7 +22,7 @@ export default function HomePage() {
   }, []);
 
   return (
-    <main className="min-h-[100dvh] font-sans">
+    <main className="min-h-[100dvh] overflow-x-clip font-sans">
       <Navbar />
       <Hero />
       <Treatments />

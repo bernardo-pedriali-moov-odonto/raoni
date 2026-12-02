@@ -23,7 +23,7 @@ const treatmentKeys = ["reabilitacao", "implantes", "facetas", "lpClinicoGeral",
 export function Treatments() {
   const { copy, pathFor, locale } = useLocale();
   return <section id="treatments" data-nav-theme="light" className="bg-[#FAF8F5] pb-20 pt-8 md:pb-28 md:pt-12">
-    <div className="mx-auto max-w-7xl px-5 md:px-10">
+    <div className="site-container">
       <FadeIn className="mb-10 max-w-3xl md:mb-14"><span className="editorial-label">{copy.treatments.eyebrow}</span><h2 className="section-title mt-5 text-[#2E241C]">{copy.treatments.title}</h2><p className="mt-5 max-w-2xl text-sm leading-[1.9] text-[#5C4E42]">{copy.treatments.intro}</p></FadeIn>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {copy.treatments.items.map((item, index) => {

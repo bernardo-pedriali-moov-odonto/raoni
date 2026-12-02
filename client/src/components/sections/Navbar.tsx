@@ -43,27 +43,27 @@ export function Navbar({ whatsappMessage }: { whatsappMessage?: string } = {}) {
   const bookingUrl = whatsappLink(whatsappMessage ?? localizedWhatsApp(locale, "default"));
   const nav = (mobile = false) => (["home", "clinico-geral", "lentes", "implantes"] as const).map((page) => (
     <InternalLink key={page} href={pathFor(page)} onClick={close} aria-current={slug === page ? "page" : undefined}
-      className={`${mobile ? "border-b border-[#e2d9ce] py-4 text-sm" : "inline-flex min-h-11 items-center whitespace-nowrap border-b text-[10px] uppercase tracking-[.12em]"} ${slug === page ? "border-[#B8965A] font-semibold text-[#8C735B]" : "border-transparent text-[#5c574f] hover:border-[#B8965A] hover:text-[#8C735B]"}`}>
+      className={`${mobile ? "border-b border-[#e2d9ce] py-4 text-sm" : "inline-flex min-h-11 items-center whitespace-nowrap border-b text-[0.6875rem] uppercase tracking-[.12em]"} ${slug === page ? "border-[#B8965A] font-semibold text-[#8C735B]" : "border-transparent text-[#5c574f] hover:border-[#B8965A] hover:text-[#8C735B]"}`}>
       {copy.nav[page]}
     </InternalLink>
   ));
   const selector = (mobile = false) => <div className={`flex items-center ${mobile ? "justify-start gap-3 border-t border-[#e2d9ce] py-4" : "gap-1"}`} role="group" aria-label={microcopy[locale].localeSelector}>
     {locales.map((code) => <button key={code} type="button" onClick={() => { changeLocale(code); close(); }} aria-label={localeInfo[code].label} aria-pressed={locale === code}
-      className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1.5 text-[9px] font-semibold tracking-wide transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8C735B] ${locale === code ? "bg-[#E8DDD1] text-[#2E241C]" : "text-[#6e6256] hover:bg-[#F3ECE4]"}`}>
-      <span className="h-[14px] w-5 overflow-hidden rounded-[2px]"><Flag locale={localeInfo[code].flag}/></span><span>{localeInfo[code].code}</span>
+      className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1.5 text-[0.625rem] font-semibold tracking-wide transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8C735B] ${locale === code ? "bg-[#E8DDD1] text-[#2E241C]" : "text-[#6e6256] hover:bg-[#F3ECE4]"}`}>
+      <span className="h-[0.875rem] w-5 overflow-hidden rounded-[2px]"><Flag locale={localeInfo[code].flag}/></span><span>{localeInfo[code].code}</span>
     </button>)}
   </div>;
   return <header className={`fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,box-shadow] duration-300 ${scrolled ? "border-[#e2d9ce] bg-[#faf8f5]/95 shadow-[0_6px_24px_rgba(24,24,26,.05)] backdrop-blur-md" : "border-[#e2d9ce]/70 bg-[#faf8f5]/90 backdrop-blur-md"}`}>
-    <nav aria-label={copy.navLabel} className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
+    <nav aria-label={copy.navLabel} className="site-container flex h-[var(--header-height)] items-center justify-between gap-4">
       <InternalLink href={pathFor("home")} aria-label={`${siteConfig.brandName} — ${copy.nav.home}`} onClick={close} className="shrink-0"><BrandLogotype/></InternalLink>
-      <div className="hidden items-center gap-3 lg:flex xl:gap-5">{nav()}</div>
-      <div className="hidden items-center gap-3 lg:flex">{selector()}<a href={bookingUrl} target="_blank" rel="noopener noreferrer" onClick={close} className="booking-pop inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-sm bg-[#8C735B] px-5 text-[9px] font-semibold uppercase tracking-[.14em] text-[#FAF8F5]"><MessageCircle size={17} strokeWidth={1.5} aria-hidden="true"/>{copy.booking}</a></div>
+      <div className="hidden items-center gap-4 lg:flex xl:gap-6">{nav()}</div>
+      <div className="hidden items-center gap-3 lg:flex">{selector()}<a href={bookingUrl} target="_blank" rel="noopener noreferrer" onClick={close} className="booking-pop inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-sm bg-[#8C735B] px-5 text-[0.625rem] font-semibold uppercase tracking-[.14em] text-[#FAF8F5]"><MessageCircle className="h-[1.05rem] w-[1.05rem]" strokeWidth={1.5} aria-hidden="true"/>{copy.booking}</a></div>
       <button id="mobile-navigation-toggle" type="button" aria-label={open ? copy.close : copy.openMenu} aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen(v => !v)} className="flex h-11 w-11 shrink-0 items-center justify-center border border-[#e2d9ce] text-[#2E241C] lg:hidden">{open ? <X size={19}/> : <Menu size={19}/>}</button>
     </nav>
-    <div id="mobile-navigation" hidden={!open} className="max-h-[calc(100dvh-76px)] overflow-y-auto border-t border-[#e2d9ce] bg-[#faf8f5] px-5 pb-6 lg:hidden">
+    <div id="mobile-navigation" hidden={!open} className="max-h-[calc(100dvh-var(--header-height))] overflow-y-auto border-t border-[#e2d9ce] bg-[#faf8f5] px-5 pb-6 lg:hidden">
       <nav aria-label={copy.navLabel} className="flex flex-col">{nav(true)}</nav>
       {selector(true)}
-      <div className="flex"><a href={bookingUrl} target="_blank" rel="noopener noreferrer" onClick={close} className="booking-pop flex min-h-12 flex-1 items-center justify-center gap-2 rounded-sm bg-[#8C735B] text-[9px] font-semibold uppercase tracking-[.14em] text-[#FAF8F5]"><MessageCircle size={18} aria-hidden="true"/>{copy.booking}</a></div>
+      <div className="flex"><a href={bookingUrl} target="_blank" rel="noopener noreferrer" onClick={close} className="booking-pop flex min-h-12 flex-1 items-center justify-center gap-2 rounded-sm bg-[#8C735B] text-[0.625rem] font-semibold uppercase tracking-[.14em] text-[#FAF8F5]"><MessageCircle size={18} aria-hidden="true"/>{copy.booking}</a></div>
     </div>
   </header>;
 }

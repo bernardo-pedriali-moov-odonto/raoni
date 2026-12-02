@@ -8,7 +8,7 @@ export function BeforeAfter() {
   const section = copy.homeSections.custom;
   return <section id="custom-smile" data-nav-theme="light" className="relative overflow-hidden bg-[#E8DDD1] py-12 text-[#2E241C] md:py-14">
     <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-20 h-[520px] w-[520px] rounded-full border border-[#8C735B]/15"/><div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-4 h-[390px] w-[390px] rounded-full border border-[#8C735B]/15"/>
-    <div className="relative mx-auto max-w-7xl px-5 md:px-10">
+    <div className="site-container relative">
       <div className="grid gap-7 lg:grid-cols-[.85fr_1.15fr] lg:gap-12"><FadeIn><p className="mb-3 text-[10px] font-semibold uppercase tracking-[.23em] text-[#8C735B]">{section.eyebrow}</p><h2 className="specialty-serif max-w-xl text-4xl leading-[.98] tracking-[-.04em] text-[#2E241C] md:text-6xl">{section.title}</h2><p className="mt-4 max-w-lg text-sm leading-[1.75] text-[#5C4E42]">{section.intro}</p></FadeIn>
         <div className="space-y-3">{section.rows.map(([title, text], i) => <FadeIn key={title} delay={i * .07} direction="left"><div className="grid grid-cols-[32px_1fr] gap-3 border-b border-[#D6C7B7] pb-3"><span className="specialty-serif text-xl italic text-[#B8965A]">0{i + 1}</span><div><h3 className="mb-1 text-lg text-[#2E241C]">{title}</h3><p className="max-w-lg text-sm leading-[1.7] text-[#5C4E42]">{text}</p></div></div></FadeIn>)}</div>
       </div>
