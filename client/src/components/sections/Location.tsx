@@ -10,7 +10,7 @@ export function Location() {
       <div className="mx-auto max-w-7xl px-5 md:px-10">
         <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <FadeIn><span className="editorial-label">COMO CHEGAR</span><h2 className="mt-4 display-serif text-4xl text-[#1e1d1b] md:text-5xl">No coração de Alphaville.</h2></FadeIn>
-          <FadeIn delay={0.1}><p className="max-w-sm text-xs leading-relaxed text-[#6d665d] md:text-right">Em frente ao Shopping Iguatemi Alphaville</p></FadeIn>
+          <FadeIn delay={0.1}><p className="max-w-sm text-xs leading-relaxed text-[#6d665d] md:text-right">{siteConfig.address.reference}</p></FadeIn>
         </div>
         <div className="grid border border-[#e2d9ce] bg-white lg:grid-cols-[.78fr_1.22fr]">
           <FadeIn className="flex flex-col justify-between p-7 md:p-10">
