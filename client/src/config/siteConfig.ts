@@ -37,8 +37,26 @@ export const siteConfig = {
       hero: "/images/lentes-hero.jpg",
       detail: "/images/lentes-detalhe-ceramica.jpg",
       cases: [
-        { id: "lentes-01", title: "HARMONIZAÇÃO DE FORMATO E NATURALIDADE", before: "/images/lentes-caso-01-antes.jpg", after: "/images/lentes-caso-01-depois.jpg" },
-        { id: "lentes-02", title: "REABILITAÇÃO ESTÉTICA COM COR NATURAL", before: "/images/lentes-caso-02-antes.jpg", after: "/images/lentes-caso-02-depois.jpg" },
+        {
+          id: "lentes-01",
+          title: "HARMONIZAÇÃO DE FORMATO E NATURALIDADE",
+          before: "/images/lentes-caso-01-antes.jpg",
+          after: "/images/lentes-caso-01-depois.jpg",
+          beforeObjectPosition: "46% 50%",
+          beforeTransform: "translateY(-1.5%) scale(1.16)",
+          afterObjectPosition: "8% 50%",
+          afterTransform: "translateY(1%) scale(1.04)",
+        },
+        {
+          id: "lentes-02",
+          title: "REABILITAÇÃO ESTÉTICA COM COR NATURAL",
+          before: "/images/lentes-caso-02-antes.jpg",
+          after: "/images/lentes-caso-02-depois.jpg",
+          beforeObjectPosition: "22% 50%",
+          beforeTransform: "scale(1.02)",
+          afterObjectPosition: "62% 50%",
+          afterTransform: "translateY(0.8%) scale(1.165)",
+        },
       ],
     },
     implantes: {

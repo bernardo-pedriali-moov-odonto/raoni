@@ -11,6 +11,8 @@ export type BeforeAfterCase = {
   after: string;
   beforeObjectPosition?: string;
   afterObjectPosition?: string;
+  beforeTransform?: string;
+  afterTransform?: string;
 };
 
 type BeforeAfterSliderProps = {
@@ -18,6 +20,8 @@ type BeforeAfterSliderProps = {
   caption?: string;
   beforeObjectPosition?: string;
   afterObjectPosition?: string;
+  beforeTransform?: string;
+  afterTransform?: string;
 };
 
 type ComparisonStageProps = {
@@ -25,6 +29,8 @@ type ComparisonStageProps = {
   afterSrc: string;
   beforeObjectPosition: string;
   afterObjectPosition: string;
+  beforeTransform?: string;
+  afterTransform?: string;
   title: string;
   position: number;
   onPositionChange: (next: number) => void;
@@ -51,6 +57,8 @@ function ComparisonStage({
   afterSrc,
   beforeObjectPosition,
   afterObjectPosition,
+  beforeTransform,
+  afterTransform,
   title,
   position,
   onPositionChange,
@@ -170,7 +178,10 @@ function ComparisonStage({
             draggable={false}
             onLoad={onAfterLoad}
             onError={onAfterError}
-            style={{ objectPosition: afterObjectPosition }}
+            style={{
+              objectPosition: afterObjectPosition,
+              transform: afterTransform,
+            }}
             className={`pointer-events-none absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-300 ${
               afterReady ? "opacity-100" : "opacity-0"
             }`}
@@ -209,7 +220,10 @@ function ComparisonStage({
             draggable={false}
             onLoad={onBeforeLoad}
             onError={onBeforeError}
-            style={{ objectPosition: beforeObjectPosition }}
+            style={{
+              objectPosition: beforeObjectPosition,
+              transform: beforeTransform,
+            }}
             className={`pointer-events-none absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-300 ${
               beforeReady ? "opacity-100" : "opacity-0"
             }`}
@@ -261,11 +275,15 @@ export function BeforeAfterSlider({
   caption,
   beforeObjectPosition,
   afterObjectPosition,
+  beforeTransform,
+  afterTransform,
 }: BeforeAfterSliderProps) {
   const { locale } = useLocale();
   const labels = microcopy[locale];
   const resolvedBeforeObjectPosition = beforeObjectPosition ?? item.beforeObjectPosition ?? "center";
   const resolvedAfterObjectPosition = afterObjectPosition ?? item.afterObjectPosition ?? "center";
+  const resolvedBeforeTransform = beforeTransform ?? item.beforeTransform;
+  const resolvedAfterTransform = afterTransform ?? item.afterTransform;
   const [position, setPosition] = useState(50);
   const [zoomOpen, setZoomOpen] = useState(false);
   const [beforeLoaded, setBeforeLoaded] = useState(false);
@@ -335,6 +353,8 @@ export function BeforeAfterSlider({
             afterSrc={item.after}
             beforeObjectPosition={resolvedBeforeObjectPosition}
             afterObjectPosition={resolvedAfterObjectPosition}
+            beforeTransform={resolvedBeforeTransform}
+            afterTransform={resolvedAfterTransform}
             title={item.title}
             position={position}
             onPositionChange={setPosition}
@@ -370,6 +390,8 @@ export function BeforeAfterSlider({
           afterSrc={item.after}
           beforeObjectPosition={resolvedBeforeObjectPosition}
           afterObjectPosition={resolvedAfterObjectPosition}
+          beforeTransform={resolvedBeforeTransform}
+          afterTransform={resolvedAfterTransform}
           title={item.title}
           position={position}
           onPositionChange={setPosition}
