@@ -6,13 +6,12 @@ import { Footer } from "@/components/sections/Footer";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { SpecialtyHero } from "@/components/specialty/SpecialtyHero";
 import { SpecialtyFAQ, SpecialtyInvestment, SpecialtyProfile } from "@/components/specialty/SpecialtyShared";
-import { BeforeAfterSlider } from "@/components/specialty/BeforeAfterSlider";
 import { useLocale } from "@/i18n/useLocale";
 import { implantOptions, localizedWhatsApp, microcopy, specialtyEditorial } from "@/i18n/translations";
 import { useSpecialtyPage } from "@/hooks/useSpecialtyPage";
 import { getImplantSolutionMessage } from "@/lib/specialtyInteractions";
 import { navigateTabs } from "@/lib/tabNavigation";
-import { siteConfig, whatsappLink } from "@/config/siteConfig";
+import { whatsappLink } from "@/config/siteConfig";
 
 export default function ImplantesPage() {
   const { locale, copy } = useLocale();
@@ -25,36 +24,14 @@ export default function ImplantesPage() {
   const message = active ? getImplantSolutionMessage(active.id, locale) : localizedWhatsApp(locale, "lpImplantes");
   return <main className="specialty-page min-h-[100dvh] overflow-x-clip bg-[#FAF8F5] text-[#2E241C]">
     <SpecialtyHero specialty="implantes" message={message}/>
-    {siteConfig.showImplantesCases && (
-      <section id="resultados" className="scroll-mt-20 border-b border-[#E8DDD1] bg-[#FAF8F5] py-16 sm:py-24">
-        <div className="site-container">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="specialty-label text-[#8C735B]">{editorial.caseEyebrow}</p>
-            <h2 className="specialty-serif mt-4 text-4xl leading-[.98] text-[#2E241C] sm:text-5xl lg:text-6xl">{editorial.caseTitle}</h2>
-            <p className="mt-4 text-sm leading-[1.85] text-[#5C4E42]">{editorial.caseIntro}</p>
-          </div>
-          <div className="mx-auto mt-10 grid max-w-4xl grid-cols-1 gap-8 md:grid-cols-2 lg:gap-10">
-            {siteConfig.specialtyAssets.implantes.cases.map((item, index) => (
-              <BeforeAfterSlider
-                key={item.id}
-                item={{ ...item, title: labels.implantCaseTitles[index] ?? item.title }}
-              />
-            ))}
-          </div>
-          <p className="mx-auto mt-8 max-w-3xl text-center text-[11px] leading-relaxed text-[#6E5D4E]">
-            {editorial.caseEthics}
-          </p>
-        </div>
-      </section>
-    )}
-    <section id="solucoes" className="scroll-mt-20 bg-[#F3ECE4] py-16 sm:py-24">
+    <section id="solucoes" className="scroll-mt-20 bg-[#FAF8F5] py-16 sm:py-24">
       <div className="site-container">
         <div className="max-w-3xl"><p className="specialty-label text-[#8C735B]">{copy.solution.eyebrow}</p><h2 className="specialty-serif mt-4 text-5xl leading-[.94] text-[#2E241C] sm:text-6xl">{page.identifyTitle}</h2><p className="mt-5 max-w-2xl text-sm leading-[1.9] text-[#5C4E42]">{page.identifyIntro}</p></div>
         <div className="mt-10 grid gap-8 lg:grid-cols-[300px_1fr] lg:gap-12">
           <div role="tablist" aria-label={copy.solution.tabLabel} aria-orientation="vertical" className="flex flex-col border-t border-[#D6C7B7]">
             {options.map((option, index) => <button key={option.id} id={`solution-tab-${option.id}`} type="button" role="tab" aria-controls={`solution-panel-${option.id}`} aria-selected={activeOption === index} tabIndex={activeOption === index ? 0 : -1} onClick={() => setActiveOption(index)} onKeyDown={event => navigateTabs(event, index, options.length, next => setActiveOption(next))} className={`flex min-h-[68px] items-center justify-between gap-3 border-b border-[#D6C7B7] px-3 text-left text-[11px] font-medium transition-colors ${activeOption === index ? "text-[#8C735B]" : "text-[#6E5D4E] hover:text-[#2E241C]"}`}><span><span aria-hidden="true" className="mr-4 specialty-serif text-lg italic">0{index + 1}</span>{option.label}</span><ChevronRight size={15}/></button>)}
           </div>
-          {active && <article id={`solution-panel-${active.id}`} role="tabpanel" aria-labelledby={`solution-tab-${active.id}`} className="border border-[#D6C7B7] bg-[#FAF8F5] p-6 sm:p-9"><p className="specialty-label text-[#8C735B]">{copy.solution.clinical}</p><h3 className="specialty-serif mt-3 text-4xl leading-none text-[#2E241C] sm:text-5xl">{active.label}</h3><p className="mt-5 max-w-2xl text-sm leading-[1.9] text-[#5C4E42]">{active.description}</p><div className="mt-7 grid gap-5 border-t border-[#D6C7B7] pt-6 sm:grid-cols-2"><div><p className="specialty-label text-[#8C735B]">{copy.solution.forWhom}</p><p className="mt-3 text-xs leading-[1.85] text-[#5C4E42]">{active.indication}</p></div><div><p className="specialty-label text-[#8C735B]">{copy.solution.stages}</p><p className="mt-3 text-xs leading-[1.85] text-[#5C4E42]">{active.stages}</p></div></div><p className="mt-6 flex items-start gap-2 border-t border-[#D6C7B7] pt-5 text-[10px] leading-relaxed text-[#6E5D4E]"><ShieldCheck size={14} className="mt-0.5 shrink-0 text-[#8C735B]"/>{copy.solution.caution}</p><a href={whatsappLink(message)} target="_blank" rel="noreferrer" className="booking-pop mt-7 inline-flex min-h-12 items-center gap-3 rounded-sm bg-[#8C735B] px-6 text-[9px] font-semibold uppercase tracking-[.15em] text-white">{copy.whatsapp}<ChevronRight size={14}/></a></article>}
+          {active && <article id={`solution-panel-${active.id}`} role="tabpanel" aria-labelledby={`solution-tab-${active.id}`} className="border border-[#D6C7B7] bg-[#F3ECE4] p-6 sm:p-9"><p className="specialty-label text-[#8C735B]">{copy.solution.clinical}</p><h3 className="specialty-serif mt-3 text-4xl leading-none text-[#2E241C] sm:text-5xl">{active.label}</h3><p className="mt-5 max-w-2xl text-sm leading-[1.9] text-[#5C4E42]">{active.description}</p><div className="mt-7 grid gap-5 border-t border-[#D6C7B7] pt-6 sm:grid-cols-2"><div><p className="specialty-label text-[#8C735B]">{copy.solution.forWhom}</p><p className="mt-3 text-xs leading-[1.85] text-[#5C4E42]">{active.indication}</p></div><div><p className="specialty-label text-[#8C735B]">{copy.solution.stages}</p><p className="mt-3 text-xs leading-[1.85] text-[#5C4E42]">{active.stages}</p></div></div><p className="mt-6 flex items-start gap-2 border-t border-[#D6C7B7] pt-5 text-[10px] leading-relaxed text-[#6E5D4E]"><ShieldCheck size={14} className="mt-0.5 shrink-0 text-[#8C735B]"/>{copy.solution.caution}</p><a href={whatsappLink(message)} target="_blank" rel="noreferrer" className="booking-pop mt-7 inline-flex min-h-12 items-center gap-3 rounded-sm bg-[#8C735B] px-6 text-[9px] font-semibold uppercase tracking-[.15em] text-white">{copy.whatsapp}<ChevronRight size={14}/></a></article>}
         </div>
       </div>
     </section>

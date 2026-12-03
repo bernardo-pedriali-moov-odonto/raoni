@@ -30,7 +30,7 @@ export default function LentesPage() {
             <h2 className="specialty-serif mt-4 text-4xl leading-[.98] text-[#2E241C] sm:text-5xl lg:text-6xl">{editorial.caseTitle}</h2>
             <p className="mt-4 text-sm leading-[1.85] text-[#5C4E42]">{editorial.caseIntro}</p>
           </div>
-          <div className="mx-auto mt-10 grid max-w-4xl grid-cols-1 gap-8 md:grid-cols-2 lg:gap-10">
+          <div className="mx-auto mt-10 grid max-w-5xl grid-cols-1 gap-8 md:grid-cols-2">
             {siteConfig.specialtyAssets.lentes.cases.map((item, index) => (
               <BeforeAfterSlider
                 key={item.id}

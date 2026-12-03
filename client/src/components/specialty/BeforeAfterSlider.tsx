@@ -9,16 +9,22 @@ export type BeforeAfterCase = {
   title: string;
   before: string;
   after: string;
+  beforeObjectPosition?: string;
+  afterObjectPosition?: string;
 };
 
 type BeforeAfterSliderProps = {
   item: BeforeAfterCase;
   caption?: string;
+  beforeObjectPosition?: string;
+  afterObjectPosition?: string;
 };
 
 type ComparisonStageProps = {
   beforeSrc: string;
   afterSrc: string;
+  beforeObjectPosition: string;
+  afterObjectPosition: string;
   title: string;
   position: number;
   onPositionChange: (next: number) => void;
@@ -43,6 +49,8 @@ type ComparisonStageProps = {
 function ComparisonStage({
   beforeSrc,
   afterSrc,
+  beforeObjectPosition,
+  afterObjectPosition,
   title,
   position,
   onPositionChange,
@@ -82,7 +90,7 @@ function ComparisonStage({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(position)}
-      className="relative aspect-[4/5] w-full cursor-ew-resize select-none overflow-hidden bg-[#EFE7DC] touch-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8C735B]"
+      className="relative aspect-[4/3] w-full cursor-ew-resize select-none overflow-hidden bg-[#EFE7DC] touch-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8C735B]"
       onPointerDown={(event) => {
         if (event.button !== 0 && event.pointerType === "mouse") return;
         draggingRef.current = true;
@@ -162,6 +170,7 @@ function ComparisonStage({
             draggable={false}
             onLoad={onAfterLoad}
             onError={onAfterError}
+            style={{ objectPosition: afterObjectPosition }}
             className={`pointer-events-none absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-300 ${
               afterReady ? "opacity-100" : "opacity-0"
             }`}
@@ -200,6 +209,7 @@ function ComparisonStage({
             draggable={false}
             onLoad={onBeforeLoad}
             onError={onBeforeError}
+            style={{ objectPosition: beforeObjectPosition }}
             className={`pointer-events-none absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-300 ${
               beforeReady ? "opacity-100" : "opacity-0"
             }`}
@@ -246,9 +256,16 @@ function ComparisonStage({
   );
 }
 
-export function BeforeAfterSlider({ item, caption }: BeforeAfterSliderProps) {
+export function BeforeAfterSlider({
+  item,
+  caption,
+  beforeObjectPosition,
+  afterObjectPosition,
+}: BeforeAfterSliderProps) {
   const { locale } = useLocale();
   const labels = microcopy[locale];
+  const resolvedBeforeObjectPosition = beforeObjectPosition ?? item.beforeObjectPosition ?? "center";
+  const resolvedAfterObjectPosition = afterObjectPosition ?? item.afterObjectPosition ?? "center";
   const [position, setPosition] = useState(50);
   const [zoomOpen, setZoomOpen] = useState(false);
   const [beforeLoaded, setBeforeLoaded] = useState(false);
@@ -296,7 +313,7 @@ export function BeforeAfterSlider({ item, caption }: BeforeAfterSliderProps) {
       onClick={() => setZoomOpen(false)}
     >
       <div
-        className="relative w-full max-w-[min(92vw,540px)]"
+        className="relative w-full max-w-[min(92vw,720px)]"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="mb-3 flex items-center justify-between gap-4 text-[#FAF8F5]">
@@ -316,6 +333,8 @@ export function BeforeAfterSlider({ item, caption }: BeforeAfterSliderProps) {
           <ComparisonStage
             beforeSrc={item.before}
             afterSrc={item.after}
+            beforeObjectPosition={resolvedBeforeObjectPosition}
+            afterObjectPosition={resolvedAfterObjectPosition}
             title={item.title}
             position={position}
             onPositionChange={setPosition}
@@ -349,6 +368,8 @@ export function BeforeAfterSlider({ item, caption }: BeforeAfterSliderProps) {
         <ComparisonStage
           beforeSrc={item.before}
           afterSrc={item.after}
+          beforeObjectPosition={resolvedBeforeObjectPosition}
+          afterObjectPosition={resolvedAfterObjectPosition}
           title={item.title}
           position={position}
           onPositionChange={setPosition}

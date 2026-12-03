@@ -35,8 +35,8 @@ As páginas `/clinico-geral`, `/lentes` e `/implantes` reutilizam os retratos e 
 - A LP de Lentes usa `/images/equipe-01.jpg` e a LP de Implantes usa `/images/equipe-02.jpg`.
 - A galeria institucional “A clínica · Alphaville” mantém a faixa contínua lenta de cinco fotos reais: `clinica-recepcao.jpg`, `clinica-planejamento.jpg`, `clinica-balcao.jpg`, `clinica-consultorio.jpg` e `clinico-atendimento.jpg`. A faixa duplicada permite um loop contínuo de 55 segundos, com pausa por hover/foco, movimento reduzido e lightbox das cinco fotos. As legendas acompanham o idioma da página.
 - O Hero da Home mantém título, descrição e botões à esquerda e a fotografia original `/images/clinica-planejamento.jpg` estática, em tamanho médio, à direita. O usuário esclareceu que a remoção é apenas dos relatos abaixo da foto, não dos textos da primeira seção. Não reintroduzir controles ou legendas na foto. A galeria “A clínica · Alphaville” continua sendo a terceira seção, depois de Hero e Tratamentos; seu carrossel institucional permanece independente.
-- A Home mantém `showCases: false`. As páginas de **Lentes** (`showLentesCases: true`) e **Implantes** (`showImplantesCases: true`) exibem a seção de Antes e Depois como **2ª seção da página**, com exatamente 2 casos lado a lado em cada especialidade (total de 8 arquivos / 4 pares). Os controles são independentes e não autorizam publicar casos sem consentimento.
-- Enquanto os pares de imagens clínicas ainda não forem adicionados em `client/public/images/`, o componente `BeforeAfterSlider` exibe um placeholder editorial na paleta da clínica com os nomes esperados dos arquivos, mantendo o comparador arrastável e o botão `AMPLIAR` (lightbox) funcionais para validação da interação. Assim que os arquivos forem inseridos na pasta, substituem o placeholder automaticamente.
+- A Home mantém `showCases: false`. A página de **Lentes** (`showLentesCases: true`) exibe a seção de Antes e Depois como **2ª seção da página**, com exatamente 2 casos reais lado a lado em formato horizontal (`4:3` / `3:2`, total de 4 arquivos / 2 pares). A página de **Implantes** não exibe seção de Antes e Depois (`showImplantesCases: false`). Os controles são independentes e não autorizam publicar casos sem consentimento.
+- O componente `BeforeAfterSlider` renderiza os pares horizontais em `aspect-[4/3]` com recorte exclusivo via `clip-path`, suporte opcional a ajuste vertical fino (`beforeObjectPosition` e `afterObjectPosition`) e botão `AMPLIAR` (lightbox). Caso algum arquivo falhe ao carregar, exibe o placeholder editorial como fallback.
 - Os textos de cada página e as mensagens de WhatsApp ficam em `siteConfig.landingPages` e `siteConfig.whatsappMessages`. As minibios aprovadas vêm de `siteConfig.team`, identificadas pelo CRO de cada profissional.
 
 ## Novas fotografias por especialidade
@@ -45,9 +45,9 @@ Salvar os arquivos em **`client/public/images/`**, com os nomes e extensões aba
 
 Enquanto uma imagem não carregar, o espaço mantém sua proporção e exibe um placeholder nas cores da página, ícone de câmera e o badge `Aguardando: nome-do-arquivo.jpg`. O badge aparece apenas após falha de carregamento; uma foto válida o substitui automaticamente no próximo acesso.
 
-**Fotos recebidas e aplicadas:** `lentes-hero.jpg`, `lentes-detalhe-ceramica.jpg`, `hero-implantes.png`, `implantes-laboratorio.jpg`, `hero-clinica-geral.jpg`, `clinico-atendimento.jpg` e `clinica-streetview.jpg`. O retrato de Implantes mantém o PNG original com transparência sobre o fundo taupe; a foto anterior `implantes-hero.jpg` permanece arquivada, sem uso no hero.
+**Fotos recebidas e aplicadas:** `lentes-hero.jpg`, `lentes-detalhe-ceramica.jpg`, `lentes-caso-01-antes.jpg`, `lentes-caso-01-depois.jpg`, `lentes-caso-02-antes.jpg`, `lentes-caso-02-depois.jpg`, `hero-implantes.png`, `implantes-laboratorio.jpg`, `hero-clinica-geral.jpg`, `clinico-atendimento.jpg` e `clinica-streetview.jpg`. O retrato de Implantes mantém o PNG original com transparência sobre o fundo taupe; a foto anterior `implantes-hero.jpg` permanece arquivada, sem uso no hero.
 
-**Ainda pendentes:** somente os pares de antes/depois listados abaixo. As fotos recebidas são usadas nos espaços de apresentação, planejamento e atendimento; não representam casos de antes/depois. A seção de localização compartilhada alterna entre o Street View interativo da Alameda Grajaú e o mapa interativo, com link externo para rotas. O iframe Street View está em `siteConfig.address.streetViewEmbedUrl`, usa a incorporação oficial do Google Maps e não exige chave de API.
+**Pares clínicos ativos:** os 4 arquivos oficiais de antes e depois de **Lentes** listados abaixo estão ativos em `client/public/images/` com proporção horizontal (`4:3` / `3:2`). A página de **Implantes** não utiliza galeria de antes e depois. A seção de localização compartilhada alterna entre o Street View interativo da Alameda Grajaú e o mapa interativo, com link externo para rotas. O iframe Street View está em `siteConfig.address.streetViewEmbedUrl`, usa a incorporação oficial do Google Maps e não exige chave de API.
 
 Os heros de especialidades têm versões WebP leves (`hero-clinica-geral.webp`, `hero-implantes.webp`, `lentes-hero.webp`), selecionadas pelo navegador via `<picture>`, com os arquivos originais como alternativa. Ao trocar qualquer uma dessas três fotos, atualizar também sua versão WebP para que a imagem nova apareça em todos os navegadores.
 
@@ -57,10 +57,10 @@ Os heros de especialidades têm versões WebP leves (`hero-clinica-geral.webp`, 
 | --- | --- | --- |
 | `lentes-hero.jpg` | Fotografia principal, enquadramento vertical | 4:5 |
 | `lentes-detalhe-ceramica.jpg` | Macro de cerâmica e detalhes de naturalidade | 4:5 |
-| `lentes-caso-01-antes.jpg` | Caso autorizado 01, antes | 4:5 |
-| `lentes-caso-01-depois.jpg` | Caso autorizado 01, depois | 4:5, idêntica à foto anterior |
-| `lentes-caso-02-antes.jpg` | Caso autorizado 02, antes | 4:5 |
-| `lentes-caso-02-depois.jpg` | Caso autorizado 02, depois | 4:5, idêntica à foto anterior |
+| `lentes-caso-01-antes.jpg` | Caso autorizado 01, antes (ativo) | Horizontal (`4:3` / `3:2`) |
+| `lentes-caso-01-depois.jpg` | Caso autorizado 01, depois (ativo) | Horizontal (`4:3` / `3:2`), idêntica à foto anterior |
+| `lentes-caso-02-antes.jpg` | Caso autorizado 02, antes (ativo) | Horizontal (`4:3` / `3:2`) |
+| `lentes-caso-02-depois.jpg` | Caso autorizado 02, depois (ativo) | Horizontal (`4:3` / `3:2`), idêntica à foto anterior |
 
 Retrato da Dra. Thais já disponível: `equipe-01.jpg`.
 
@@ -70,10 +70,6 @@ Retrato da Dra. Thais já disponível: `equipe-01.jpg`.
 | --- | --- | --- |
 | `hero-implantes.png` | Nova foto enviada com detalhe de um sorriso, hero | Moldura 6:5, com recorte central |
 | `implantes-laboratorio.jpg` | Planejamento e laboratório Custom Smile | 4:3 |
-| `implantes-caso-01-antes.jpg` | Protocolo total, antes | 4:5 |
-| `implantes-caso-01-depois.jpg` | Protocolo total, depois | 4:5, idêntica à foto anterior |
-| `implantes-caso-02-antes.jpg` | Reabilitação completa, antes | 4:5 |
-| `implantes-caso-02-depois.jpg` | Reabilitação completa, depois | 4:5, idêntica à foto anterior |
 
 Retrato do Dr. Lucas já disponível: `equipe-02.jpg`.
 
@@ -90,6 +86,6 @@ A foto enviada da Dra. Verônica **já está disponível** em `equipe-03.jpg`. N
 
 - Publicar somente documentação real da clínica, com as autorizações de imagem e o conteúdo clínico revisados pelo responsável.
 - Usar fotos de antes/depois do mesmo caso, sem retoques que alterem o resultado e com enquadramento, escala e iluminação compatíveis.
-- Para ocultar toda a área de uma especialidade, usar `showLentesCases: false` ou `showImplantesCases: false`, independentemente da outra página e da Home.
+- Para ocultar a área de casos de Lentes, usar `showLentesCases: false`, independentemente da Home. A página de Implantes mantém `showImplantesCases: false` e não possui seção de Antes e Depois.
 - Nota exibida abaixo das comparações: “Imagens meramente ilustrativas de casos clínicos reais documentados. Os resultados variam conforme as características biológicas e o planejamento individual de cada paciente.”
 - Essa nota não substitui consentimento, validação clínica ou revisão das exigências vigentes de publicidade profissional.

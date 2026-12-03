@@ -190,20 +190,23 @@ test("specialty heroes retain optimized WebP and original file fallbacks", () =>
   }
 });
 
-test("Lentes and Implantes render 2 before/after cases strictly as the 2nd section in every locale", () => {
+test("Lentes renders 2 before/after cases as the 2nd section and Implantes omits before/after in every locale", () => {
   assert.equal(siteConfig.showLentesCases, true);
-  assert.equal(siteConfig.showImplantesCases, true);
+  assert.equal(siteConfig.showImplantesCases, false);
   assert.equal(siteConfig.specialtyAssets.lentes.cases.length, 2);
-  assert.equal(siteConfig.specialtyAssets.implantes.cases.length, 2);
   for (const locale of locales) {
-    for (const slug of ["lentes", "implantes"] as const) {
-      const html = render(localePath(locale, slug));
-      const sections = [...html.matchAll(/<section\b[^>]*>/g)].map(match => match[0]);
-      assert.ok(sections[1]?.includes('id="resultados"'), `Before/After must be the 2nd section on ${locale}/${slug}`);
-      for (const item of siteConfig.specialtyAssets[slug].cases) {
-        assert.ok(html.includes(item.before));
-        assert.ok(html.includes(item.after));
-      }
+    const lentesHtml = render(localePath(locale, "lentes"));
+    const lentesSections = [...lentesHtml.matchAll(/<section\b[^>]*>/g)].map(match => match[0]);
+    assert.ok(lentesSections[1]?.includes('id="resultados"'), `Before/After must be the 2nd section on ${locale}/lentes`);
+    for (const [index, item] of siteConfig.specialtyAssets.lentes.cases.entries()) {
+      assert.ok(lentesHtml.includes(item.before));
+      assert.ok(lentesHtml.includes(item.after));
+      assert.ok(lentesHtml.includes(escape(microcopy[locale].lentesCaseTitles[index])));
     }
+
+    const implantesHtml = render(localePath(locale, "implantes"));
+    const implantesSections = [...implantesHtml.matchAll(/<section\b[^>]*>/g)].map(match => match[0]);
+    assert.ok(!implantesHtml.includes('id="resultados"'), `Before/After must not render on ${locale}/implantes`);
+    assert.ok(implantesSections[1]?.includes('id="solucoes"'), `Solutions must be the 2nd section on ${locale}/implantes`);
   }
 });

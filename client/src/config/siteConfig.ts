@@ -31,23 +31,19 @@ export const siteConfig = {
   // Independent specialty switches. Home's showCases does not override these.
   // Image pairs must be supplied and authorized before any patient results are shown.
   showLentesCases: true,
-  showImplantesCases: true,
+  showImplantesCases: false,
   specialtyAssets: {
     lentes: {
       hero: "/images/lentes-hero.jpg",
       detail: "/images/lentes-detalhe-ceramica.jpg",
       cases: [
-        { id: "lentes-01", title: "HARMONIZAÇÃO CERÂMICA", before: "/images/lentes-caso-01-antes.jpg", after: "/images/lentes-caso-01-depois.jpg" },
-        { id: "lentes-02", title: "NATURALIDADE & PROPORÇÃO", before: "/images/lentes-caso-02-antes.jpg", after: "/images/lentes-caso-02-depois.jpg" },
+        { id: "lentes-01", title: "HARMONIZAÇÃO DE FORMATO E NATURALIDADE", before: "/images/lentes-caso-01-antes.jpg", after: "/images/lentes-caso-01-depois.jpg" },
+        { id: "lentes-02", title: "REABILITAÇÃO ESTÉTICA COM COR NATURAL", before: "/images/lentes-caso-02-antes.jpg", after: "/images/lentes-caso-02-depois.jpg" },
       ],
     },
     implantes: {
       hero: "/images/hero-implantes.png",
       laboratory: "/images/implantes-laboratorio.jpg",
-      cases: [
-        { id: "implantes-01", title: "PROTOCOLO TOTAL", before: "/images/implantes-caso-01-antes.jpg", after: "/images/implantes-caso-01-depois.jpg" },
-        { id: "implantes-02", title: "REABILITAÇÃO COMPLETA", before: "/images/implantes-caso-02-antes.jpg", after: "/images/implantes-caso-02-depois.jpg" },
-      ],
     },
     "clinico-geral": {
       hero: "/images/hero-clinica-geral.jpg",
